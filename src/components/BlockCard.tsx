@@ -44,7 +44,7 @@ export default function BlockCard({ block }: Props) {
   } else if (block.type === 'link') {
     inner = (
       <>
-        "{block.content}"
+        {block.content}
         <a className="block-url" href={block.url} target="_blank" rel="noreferrer">{block.url}</a>
       </>)
   } else {
