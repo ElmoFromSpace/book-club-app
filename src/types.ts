@@ -1,0 +1,23 @@
+// The shapes of our data. TypeScript checks that everything we build
+// matches these, so a typo like `block.titel` is caught before you run the app.
+
+export type BlockType = 'text' | 'quote' | 'link'
+
+export interface Block {
+  id: string
+  type: BlockType
+  content: string        // the note, the quote, or a description of the link
+  title?: string         // optional ("?") caption shown under the block
+  url?: string           // only for links
+  source?: string        // only for quotes, e.g. "p. 42"
+  author: string         // the member who posted it
+  createdAt: string      // ISO date, e.g. "2026-12-01"
+  channelIds: string[]   // a block can live in several channels
+}
+
+export interface Channel {
+  id: string
+  title: string
+  description: string
+  kind: 'book' | 'theme'
+}
