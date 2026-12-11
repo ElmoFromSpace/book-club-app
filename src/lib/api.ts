@@ -18,8 +18,9 @@ export async function fetchChannels(): Promise<Channel[]> {
 
   if (error) throw error   // like Java's throw; the caller shows the message
 
-  // The columns already match our Channel type, so we can return them as is.
-  return data
+  // The database only knows `kind` is text; our check constraint guarantees it's
+  // 'book' or 'theme', so we tell TypeScript that with a cast (`as`).
+  return data.map((row) => ({ ...row, kind: row.kind as Channel['kind'] }))
 }
 
 // YOUR TURN: load every block, plus which channels each one is in.
@@ -53,19 +54,20 @@ export async function fetchChannels(): Promise<Channel[]> {
 export async function fetchBlocks(): Promise<Block[]> {
   const { data, error } = await supabase
     .from('blocks')
-    .select('*, block_channels(channel_id)')
+    .select('*, block_channels(channel_id), author:profiles(display_name)')
     .order('created_at')
   
   if (error) throw error
 
   return data.map((row) => ({
     id: row.id,
-    type: row.type,
+    type: row.type as Block['type'],   // same reason as `kind` in fetchChannels
     content: row.content,
     title: row.title,
-    author: row.author,
+    author: row.author.display_name,
     url: row.url,
     source: row.source,
+    authorId: row.author_id,
 
     createdAt: row.created_at.slice(0,10),
     channelIds: row.block_channels.map((bc: { channel_id: string}) => bc.channel_id)

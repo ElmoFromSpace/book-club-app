@@ -7,10 +7,11 @@ export interface Block {
   id: string
   type: BlockType
   content: string        // the note, the quote, or a description of the link
-  title?: string         // optional ("?") caption shown under the block
-  url?: string           // only for links
-  source?: string        // only for quotes, e.g. "p. 42"
-  author: string         // the member who posted it
+  title: string | null   // caption shown under the block; null when there isn't one
+  url: string | null     // only for links
+  source: string | null  // only for quotes, e.g. "p. 42"
+  authorId: string       // the poster's profile ID, used to check "is this my block?"
+  author: string         // the poster's display name, from the profiles table
   createdAt: string      // ISO date, e.g. "2026-12-01"
   channelIds: string[]   // a block can live in several channels
 }
@@ -18,6 +19,6 @@ export interface Block {
 export interface Channel {
   id: string
   title: string
-  description: string
+  description: string | null
   kind: 'book' | 'theme'
 }
