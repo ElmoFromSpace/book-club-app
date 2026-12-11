@@ -67,3 +67,29 @@ a { color: inherit; }
 .block-url { font-family: var(--mono); font-size: 11px; color: var(--muted); word-break: break-all; }
 .block-caption { font-size: 13px; text-align: center; }
 .block-meta { color: var(--muted); font-size: 11px; text-align: center; font-family: var(--mono); }
+
+/* Top bar, right side */
+.topbar-right { display: flex; gap: 16px; align-items: baseline; }
+.text-button { color: var(--muted); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
+.text-button:hover { color: var(--ink); }
+
+/* Sign-in screen */
+.signin {
+  max-width: 360px; margin: 18vh auto 0; padding: 0 24px;
+  display: flex; flex-direction: column; gap: 12px;
+}
+.signin h1 { font-size: 22px; font-weight: 700; margin: 0 0 4px; }
+.signin-form { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+.field {
+  font: inherit; font-size: 15px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 0; outline: none; background: #fff;
+}
+.field:focus { border-color: var(--ink); }
+.button {
+  font-size: 14px; padding: 10px 12px; border: 1px solid var(--ink);
+  background: var(--ink); color: #fff;
+}
+.button:hover { background: #000; }
+.button:disabled { opacity: 0.4; cursor: default; }
+.form-error { color: #b42318; font-size: 13px; margin: 0; }
+.signin .text-button { align-self: flex-start; }

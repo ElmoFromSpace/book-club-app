@@ -1,23 +1,52 @@
 import { useEffect, useState } from 'react'
+import type { Session } from '@supabase/supabase-js'
 import type { Block, Channel } from './types'
+import { supabase } from './lib/supabase'
 import { fetchBlocks, fetchChannels } from './lib/api'
+import { signOut } from './lib/auth'
 import ChannelIndex from './components/ChannelIndex'
 import ChannelPage from './components/ChannelPage'
+import SignIn from './components/SignIn'
 
 function App() {
+  // Who is signed in. null = nobody. Supabase remembers the session between
+  // visits, so members stay signed in after closing the app.
+  const [session, setSession] = useState<Session | null>(null)
+  const [authChecked, setAuthChecked] = useState(false)
+
   // Which channel is open. null means "show the list of all channels".
   const [openChannelId, setOpenChannelId] = useState<string | null>(null)
 
-  // The data now lives in state, because it arrives later from the database.
+  // The data lives in state, because it arrives later from the database.
   const [channels, setChannels] = useState<Channel[]>([])
   const [blocks, setBlocks] = useState<Block[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
-  // useEffect runs code AFTER the component first appears on screen.
-  // The empty list [] at the end means "only once", not on every redraw.
+  // Effect 1: find out who's signed in, and keep listening for sign-in / sign-out.
   useEffect(() => {
-    // Promise.all runs both requests at the same time and waits for both.
+    supabase.auth.getSession().then(({ data }) => {
+      setSession(data.session)
+      setAuthChecked(true)
+    })
+
+    // onAuthStateChange calls us back every time someone signs in or out.
+    const { data } = supabase.auth.onAuthStateChange((_event, newSession) => {
+      setSession(newSession)
+    })
+
+    // The function an effect returns is its "cleanup": React calls it when the
+    // component goes away, so we stop listening (like removing an event listener in Java).
+    return () => data.subscription.unsubscribe()
+  }, [])
+
+  // Effect 2: load the club's data whenever the signed-in member changes.
+  // The list at the end, [userId], means "run again whenever userId changes".
+  const userId = session?.user.id   // ?. = "if session is null, give undefined instead of crashing"
+  useEffect(() => {
+    if (!userId) return
+    setLoading(true)
+    setError(null)
     Promise.all([fetchChannels(), fetchBlocks()])
       .then(([channelRows, blockRows]) => {
         setChannels(channelRows)
@@ -25,12 +54,12 @@ function App() {
       })
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false))
-  }, [])
+  }, [userId])
+
+  if (!authChecked) return null   // checking the saved session takes a split second
+  if (!session) return <SignIn />
 
   const openChannel = channels.find((c) => c.id === openChannelId)
-
-  if (loading) return <div className="app"><p className="muted">Loading…</p></div>
-  if (error) return <div className="app"><p>Couldn't load the club: {error}</p></div>
 
   return (
     <div className="app">
@@ -38,11 +67,18 @@ function App() {
         <button className="wordmark" onClick={() => setOpenChannelId(null)}>
           Winter Book Club
         </button>
-        <span className="muted">Season 2026–27</span>
+        <span className="topbar-right">
+          <span className="muted">{session.user.email}</span>
+          <button className="text-button" onClick={() => signOut()}>Sign out</button>
+        </span>
       </header>
 
       <main>
-        {openChannel ? (
+        {loading ? (
+          <p className="muted">Loading…</p>
+        ) : error ? (
+          <p>Couldn't load the club: {error}</p>
+        ) : openChannel ? (
           <ChannelPage
             channel={openChannel}
             blocks={blocks.filter((b) => b.channelIds.includes(openChannel.id))}
