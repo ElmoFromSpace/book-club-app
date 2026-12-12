@@ -38,14 +38,19 @@ then wrap it for desktop at the end. That keeps the learning curve to one new th
 
 Each milestone ends with something you can click on. You write a meaningful part of each one.
 
-1. **Setup**: install Node, create the Vite + React project, run it in the browser, tour the files
-2. **Static UI**: hard-coded channels and blocks in an Are.na-style grid (learn components + props + CSS)
-3. **Database**: Supabase project, tables for channels/blocks, load real data (learn async + SQL schema)
-4. **Accounts**: sign-in by email link; blocks show who posted them (learn auth + row-level security)
-5. **Posting**: add / edit / delete blocks, connect a block to several channels (learn forms + state)
+1. ✅ **Setup**: install Node, create the Vite + React project, run it in the browser, tour the files
+2. ✅ **Static UI**: hard-coded channels and blocks in an Are.na-style grid (learn components + props + CSS)
+3. ✅ **Database**: Supabase project, tables for channels/blocks, load real data (learn async + SQL schema)
+4. ✅ **Accounts**: email + password sign-in; blocks show who posted them (learn auth + row-level security)
+5. ✅ **Posting**: add / edit / delete blocks, connect a block to several channels (learn forms + state)
 6. **Canvases**: React Flow canvas per user, save/load positions (learn a third-party library)
 7. **Season & meetings**: schedule page, RSVPs
 8. **Desktop**: wrap with Tauri, build Windows + Mac installers, share with members
+
+## Before sharing with members
+
+- Invite-only sign-up: right now anyone with the app could create an account
+- Creating and editing channels from the app (today they're added in Supabase)
 
 ## Open questions
 

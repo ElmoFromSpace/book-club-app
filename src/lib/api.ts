@@ -105,3 +105,24 @@ export async function updateBlock(blockId: string, block: NewBlock): Promise<voi
   // Like delete: your "edit only your own blocks" policy quietly matches zero rows otherwise.
   if (data.length === 0) throw new Error('You can only edit your own blocks.')
 }
+
+// Put an existing block into another channel (one new block_channels row).
+// Your "only if it's THEIR block" insert policy guards this.
+export async function connectBlock(blockId: string, channelId: string): Promise<void> {
+  const { error } = await supabase
+    .from('block_channels')
+    .insert({ block_id: blockId, channel_id: channelId })
+  if (error) throw error
+}
+
+// Take a block out of a channel (delete that one row). The block itself stays.
+export async function disconnectBlock(blockId: string, channelId: string): Promise<void> {
+  const { data, error } = await supabase
+    .from('block_channels')
+    .delete()
+    .eq('block_id', blockId)       // two .eq calls = WHERE block_id = ... AND channel_id = ...
+    .eq('channel_id', channelId)
+    .select('block_id')
+  if (error) throw error
+  if (data.length === 0) throw new Error('You can only disconnect your own blocks.')
+}

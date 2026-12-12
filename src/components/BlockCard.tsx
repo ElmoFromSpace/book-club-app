@@ -1,22 +1,29 @@
-import type { Block } from '../types'
+import type { Block, Channel } from '../types'
 import { deleteBlock } from '../lib/api'
 import { useState } from 'react'
 import NewBlockForm from './NewBlockForm'
+import ConnectPanel from './ConnectPanel'
 
 interface Props {
   block: Block
   currentUserId: string   // the signed-in member
   channelId: string       // the channel this grid is showing (the form needs it)
-  onChanged: () => void   // call after editing or deleting, so the page reloads
+  allChannels: Channel[]  // every channel, for the connect panel
+  onChanged: () => void   // call after editing, connecting or deleting, so the page reloads
 }
 
 // One block in the grid. (You wrote this in Milestone 2.)
-// Your own blocks get Edit and Delete links; Delete asks Yes/No first (Milestone 5).
+// Your own blocks get Edit, Connect and Delete links; Delete asks Yes/No first (Milestone 5).
 
-export default function BlockCard({ block, currentUserId, channelId, onChanged }: Props) {
+export default function BlockCard({ block, currentUserId, channelId, allChannels, onChanged }: Props) {
   const isMine = block.authorId === currentUserId
   const [confirming, setConfirming] = useState(false)
   const [editing, setEditing] = useState(false)
+  const [connecting, setConnecting] = useState(false)
+
+  // "in 1 channel" / "in 3 channels", like Are.na's connection count
+  const n = block.channelIds.length
+  const channelCount = `in ${n} ${n === 1 ? 'channel' : 'channels'}`
 
   // While editing, the whole block is replaced by your form, filled in with its values.
   // The "editing" class makes it stretch across the full grid row so the form has room.
@@ -68,8 +75,16 @@ export default function BlockCard({ block, currentUserId, channelId, onChanged }
     <div className="block">
       <div className={`block-box ${block.type}`}>{inner}</div>
       {block.title && <div className="block-caption">{block.title}</div>}
-      <div className="block-meta">{block.author} · {block.createdAt}</div>
-      {isMine && (confirming ? (
+      <div className="block-meta">{block.author} · {block.createdAt} · {channelCount}</div>
+      {connecting && (
+        <ConnectPanel
+          block={block}
+          channels={allChannels}
+          onChanged={onChanged}
+          onClose={() => setConnecting(false)}
+        />
+      )}
+      {isMine && !connecting && (confirming ? (
         <div className="block-confirm">
           delete?
           <button className="text-button danger" onClick={handleDelete}>YES</button>
@@ -78,6 +93,7 @@ export default function BlockCard({ block, currentUserId, channelId, onChanged }
       ) : (
         <div className="block-actions">
           <button className="text-button" onClick={() => setEditing(true)}>edit</button>
+          <button className="text-button" onClick={() => setConnecting(true)}>connect</button>
           <button className="text-button" onClick={() => setConfirming(true)}>delete</button>
         </div>
       ))}

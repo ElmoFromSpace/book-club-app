@@ -124,3 +124,13 @@ a { color: inherit; }
 .block-actions { align-self: center; display: flex; gap: 14px; }
 .block-actions .text-button { font-size: 11px; }
 .block.editing { grid-column: 1 / -1; }   /* span the whole grid row */
+
+/* Connect panel under a block */
+.connect-panel {
+  display: flex; flex-direction: column; gap: 6px; align-items: flex-start;
+  padding: 12px 14px; border: 1px solid var(--line); font-size: 13px;
+}
+.connect-panel .muted { margin: 0 0 2px; }
+.connect-option { display: flex; gap: 8px; align-items: center; cursor: pointer; }
+.connect-option input { margin: 0; accent-color: var(--ink); }
+.connect-panel .text-button { font-size: 12px; margin-top: 4px; }

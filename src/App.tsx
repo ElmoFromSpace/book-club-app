@@ -89,6 +89,7 @@ function App() {
             onBack={() => setOpenChannelId(null)}
             onChanged={reload}
             currentUserId={session.user.id}
+            allChannels={channels}
           />
         ) : (
           <ChannelIndex

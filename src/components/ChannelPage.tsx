@@ -9,9 +9,10 @@ interface Props {
   onBack: () => void
   onChanged: () => void   // tell App to reload after something changes
   currentUserId: string   // the signed-in member, so blocks know if they're "mine"
+  allChannels: Channel[]  // every channel, for connecting a block to others
 }
 
-export default function ChannelPage({ channel, blocks, onBack, onChanged, currentUserId }: Props) {
+export default function ChannelPage({ channel, blocks, onBack, onChanged, currentUserId, allChannels }: Props) {
   // Is the new-block form open?
   const [adding, setAdding] = useState(false)
 
@@ -45,6 +46,7 @@ export default function ChannelPage({ channel, blocks, onBack, onChanged, curren
             block={block}
             currentUserId={currentUserId}
             channelId={channel.id}
+            allChannels={allChannels}
             onChanged={onChanged}
           />
         ))}
