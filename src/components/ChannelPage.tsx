@@ -1,19 +1,40 @@
+import { useState } from 'react'
 import type { Block, Channel } from '../types'
 import BlockCard from './BlockCard'
+import NewBlockForm from './NewBlockForm'
 
 interface Props {
   channel: Channel
   blocks: Block[]
   onBack: () => void
+  onChanged: () => void   // tell App to reload after something changes
 }
 
-export default function ChannelPage({ channel, blocks, onBack }: Props) {
+export default function ChannelPage({ channel, blocks, onBack, onChanged }: Props) {
+  // Is the new-block form open?
+  const [adding, setAdding] = useState(false)
+
   return (
     <section>
       <button className="back-link" onClick={onBack}>← All channels</button>
       <h1 className="page-title">{channel.title}</h1>
       <p className="channel-description">{channel.description}</p>
       <p className="muted">{channel.kind} · {blocks.length} blocks</p>
+
+      <div className="channel-actions">
+        {adding ? (
+          <NewBlockForm
+            channelId={channel.id}
+            onCreated={() => {
+              setAdding(false)
+              onChanged()
+            }}
+            onCancel={() => setAdding(false)}
+          />
+        ) : (
+          <button className="button-outline" onClick={() => setAdding(true)}>+ Add block</button>
+        )}
+      </div>
 
       <div className="block-grid">
         {blocks.map((block) => (

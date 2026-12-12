@@ -23,39 +23,13 @@ export async function fetchChannels(): Promise<Channel[]> {
   return data.map((row) => ({ ...row, kind: row.kind as Channel['kind'] }))
 }
 
-// YOUR TURN: load every block, plus which channels each one is in.
-//
-// 1. The query. Supabase can follow the foreign key for you, like a JOIN:
-//
-//      .from('blocks')
-//      .select('*, block_channels(channel_id)')
-//      .order('created_at')
-//
-//    Each row comes back with the block's columns AND a nested list, e.g.
-//      { id: '...', content: '...', created_at: '2026-12-02T00:00:00+00:00',
-//        block_channels: [ { channel_id: '...c1' }, { channel_id: '...c3' } ], ... }
-//
-// 2. Handle `error` the same way fetchChannels does.
-//
-// 3. Convert each row into our Block type with data.map(row => ({ ... })).
-//    Two fields don't line up with the database:
-//      createdAt  <- row.created_at, but only the date part: .slice(0, 10) is like Python's [0:10]
-//      channelIds <- row.block_channels turned into a plain list of IDs (another .map!)
-//    Every other field (id, type, content, title, url, source, author) copies straight across.
-//
-//    Python equivalent of the shape you're after:
-//      [{ **fields, "createdAt": row["created_at"][:10],
-//         "channelIds": [bc["channel_id"] for bc in row["block_channels"]] } for row in data]
-//
-//    JS gotcha: to return an object from an arrow function, wrap it in parentheses:
-//      row => ({ id: row.id })   works
-//      row => { id: row.id }     doesn't (JS reads the braces as a function body)
-
+// Every block, newest first, with the channels it is in and its author's display name.
+// (Written by you in Milestone 3, extended in Milestone 4.)
 export async function fetchBlocks(): Promise<Block[]> {
   const { data, error } = await supabase
     .from('blocks')
     .select('*, block_channels(channel_id), author:profiles(display_name)')
-    .order('created_at')
+    .order('created_at', { ascending: false })   // newest first, like Are.na
   
   if (error) throw error
 
@@ -72,4 +46,33 @@ export async function fetchBlocks(): Promise<Block[]> {
     createdAt: row.created_at.slice(0,10),
     channelIds: row.block_channels.map((bc: { channel_id: string}) => bc.channel_id)
   }))
+}
+
+// What the new-block form sends. No id, author or date: the database fills those in
+// (gen_random_uuid(), auth.uid() and now()), so nobody can fake them.
+export interface NewBlock {
+  type: Block['type']
+  content: string
+  title: string | null
+  url: string | null
+  source: string | null
+}
+
+// Save a new block and put it in one channel.
+export async function createBlock(block: NewBlock, channelId: string): Promise<void> {
+  // INSERT INTO blocks ... RETURNING id
+  // .select('id') asks for the new row back; .single() means "exactly one row, not a list".
+  const { data, error } = await supabase
+    .from('blocks')
+    .insert(block)
+    .select('id')
+    .single()
+  if (error) throw error
+
+  // Then link it to the channel. Your "only if it's THEIR block" policy allows this,
+  // because the block we just made belongs to us.
+  const { error: linkError } = await supabase
+    .from('block_channels')
+    .insert({ block_id: data.id, channel_id: channelId })
+  if (linkError) throw linkError
 }

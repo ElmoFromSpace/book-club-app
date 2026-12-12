@@ -93,3 +93,23 @@ a { color: inherit; }
 .button:disabled { opacity: 0.4; cursor: default; }
 .form-error { color: #b42318; font-size: 13px; margin: 0; }
 .signin .text-button { align-self: flex-start; }
+
+/* Channel page: add-block button and form */
+.channel-actions { margin-top: 28px; }
+.button-outline {
+  font-size: 14px; padding: 9px 14px; border: 1px solid var(--line);
+}
+.button-outline:hover { border-color: var(--ink); }
+
+.new-block {
+  max-width: 560px; display: flex; flex-direction: column; gap: 10px;
+  padding: 20px; border: 1px solid var(--line);
+}
+.new-block textarea.field { resize: vertical; line-height: 1.5; }
+.type-picker { display: flex; gap: 6px; }
+.type-option {
+  font-size: 13px; padding: 5px 12px; border: 1px solid var(--line); text-transform: capitalize;
+}
+.type-option:hover { border-color: var(--muted); }
+.type-option.selected { border-color: var(--ink); background: var(--ink); color: #fff; }
+.form-actions { display: flex; gap: 16px; align-items: center; }

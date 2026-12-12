@@ -40,12 +40,16 @@ function App() {
     return () => data.subscription.unsubscribe()
   }, [])
 
-  // Effect 2: load the club's data whenever the signed-in member changes.
-  // The list at the end, [userId], means "run again whenever userId changes".
+  // Bumping this number makes Effect 2 run again, i.e. "reload the data".
+  // Components call reload() after they change something.
+  const [reloadCount, setReloadCount] = useState(0)
+  const reload = () => setReloadCount((n) => n + 1)
+
+  // Effect 2: load the club's data whenever the signed-in member changes, or reload() is called.
+  // The list at the end means "run again whenever any of these change".
   const userId = session?.user.id   // ?. = "if session is null, give undefined instead of crashing"
   useEffect(() => {
     if (!userId) return
-    setLoading(true)
     setError(null)
     Promise.all([fetchChannels(), fetchBlocks()])
       .then(([channelRows, blockRows]) => {
@@ -54,7 +58,7 @@ function App() {
       })
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false))
-  }, [userId])
+  }, [userId, reloadCount])
 
   if (!authChecked) return null   // checking the saved session takes a split second
   if (!session) return <SignIn />
@@ -83,6 +87,7 @@ function App() {
             channel={openChannel}
             blocks={blocks.filter((b) => b.channelIds.includes(openChannel.id))}
             onBack={() => setOpenChannelId(null)}
+            onChanged={reload}
           />
         ) : (
           <ChannelIndex
