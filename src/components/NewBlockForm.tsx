@@ -88,15 +88,15 @@ export default function NewBlockForm({ channelId, onCreated, onCancel }: Props) 
         setError('write something first...')
         return
       } else if (type === 'link' && url.trim() === '') {
-        setError('where\'s the link?')
-        return
+          setError('where\'s the link?')
+          return
       }
 
       await createBlock({
         type,
         content: content.trim(),
         title: title.trim() || null,
-        url: type === 'link' ? url.trim() : null,
+        url: type === 'link' ? withProtocol(url.trim()) : null,
         source: type === 'quote' ? source.trim() : null,
       }, channelId)
       onCreated()
@@ -134,4 +134,12 @@ export default function NewBlockForm({ channelId, onCreated, onCancel }: Props) 
       {error && <p className="form-error">{error}</p>}
     </form>
   )
+}
+
+// "www.nyan.cat" -> "https://www.nyan.cat". Without the https:// part, browsers treat a
+// link as a page on the current site (localhost:5173/www.nyan.cat).
+// /^https?:\/\//i is a regular expression (Python's re module): "starts with http:// or https://",
+// and the i at the end ignores upper/lower case. .test() returns true or false.
+function withProtocol(url: string): string {
+  return /^https?:\/\//i.test(url) ? url : `https://${url}`
 }
