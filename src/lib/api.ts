@@ -91,3 +91,17 @@ export async function deleteBlock(blockId: string): Promise<void> {
   // block; it just quietly matches zero rows. So check that something was really deleted.
   if (data.length === 0) throw new Error('You can only delete your own blocks.')
 }
+
+// Change an existing block's fields. Same shape as a new block; the author and date stay as they were.
+export async function updateBlock(blockId: string, block: NewBlock): Promise<void> {
+  // UPDATE blocks SET ... WHERE id = ... RETURNING id
+  const { data, error } = await supabase
+    .from('blocks')
+    .update(block)
+    .eq('id', blockId)
+    .select('id')
+  if (error) throw error
+
+  // Like delete: your "edit only your own blocks" policy quietly matches zero rows otherwise.
+  if (data.length === 0) throw new Error('You can only edit your own blocks.')
+}

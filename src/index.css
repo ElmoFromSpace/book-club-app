@@ -119,3 +119,8 @@ a { color: inherit; }
 .block-confirm { align-self: center; display: flex; gap: 10px; align-items: baseline; font-size: 11px; color: var(--muted); }
 .block-confirm .text-button { font-size: 11px; }
 .block-confirm .danger { color: #b42318; }
+
+/* Edit / Delete links under your own blocks, and a block being edited */
+.block-actions { align-self: center; display: flex; gap: 14px; }
+.block-actions .text-button { font-size: 11px; }
+.block.editing { grid-column: 1 / -1; }   /* span the whole grid row */

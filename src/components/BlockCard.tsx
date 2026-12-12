@@ -1,24 +1,45 @@
 import type { Block } from '../types'
 import { deleteBlock } from '../lib/api'
 import { useState } from 'react'
+import NewBlockForm from './NewBlockForm'
 
 interface Props {
   block: Block
   currentUserId: string   // the signed-in member
-  onDeleted: () => void   // call after deleting, so the page reloads
+  channelId: string       // the channel this grid is showing (the form needs it)
+  onChanged: () => void   // call after editing or deleting, so the page reloads
 }
 
 // One block in the grid. (You wrote this in Milestone 2.)
-// Your own blocks get a Delete link with an inline Yes/No confirmation (Milestone 5).
+// Your own blocks get Edit and Delete links; Delete asks Yes/No first (Milestone 5).
 
-export default function BlockCard({ block, currentUserId, onDeleted }: Props) {
+export default function BlockCard({ block, currentUserId, channelId, onChanged }: Props) {
   const isMine = block.authorId === currentUserId
   const [confirming, setConfirming] = useState(false)
+  const [editing, setEditing] = useState(false)
+
+  // While editing, the whole block is replaced by your form, filled in with its values.
+  // The "editing" class makes it stretch across the full grid row so the form has room.
+  if (editing) {
+    return (
+      <div className="block editing">
+        <NewBlockForm
+          existing={block}
+          channelId={channelId}
+          onSaved={() => {
+            setEditing(false)
+            onChanged()
+          }}
+          onCancel={() => setEditing(false)}
+        />
+      </div>
+    )
+  }
 
   async function handleDelete() {
     try {
       await deleteBlock(block.id)
-      onDeleted()
+      onChanged()
     } catch (err) {
         alert((err as Error).message)
     } 
@@ -55,7 +76,10 @@ export default function BlockCard({ block, currentUserId, onDeleted }: Props) {
           <button className="text-button" onClick={() => setConfirming(false)}>NO</button>
         </div>
       ) : (
-        <button className="text-button block-delete" onClick={() => setConfirming(true)}>delete</button>
+        <div className="block-actions">
+          <button className="text-button" onClick={() => setEditing(true)}>edit</button>
+          <button className="text-button" onClick={() => setConfirming(true)}>delete</button>
+        </div>
       ))}
     </div>
   )

@@ -26,7 +26,7 @@ export default function ChannelPage({ channel, blocks, onBack, onChanged, curren
         {adding ? (
           <NewBlockForm
             channelId={channel.id}
-            onCreated={() => {
+            onSaved={() => {
               setAdding(false)
               onChanged()
             }}
@@ -44,7 +44,8 @@ export default function ChannelPage({ channel, blocks, onBack, onChanged, curren
             key={block.id}
             block={block}
             currentUserId={currentUserId}
-            onDeleted={onChanged}
+            channelId={channel.id}
+            onChanged={onChanged}
           />
         ))}
       </div>
