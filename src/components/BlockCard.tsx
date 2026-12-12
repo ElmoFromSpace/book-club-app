@@ -1,37 +1,29 @@
 import type { Block } from '../types'
+import { deleteBlock } from '../lib/api'
+import { useState } from 'react'
 
 interface Props {
   block: Block
+  currentUserId: string   // the signed-in member
+  onDeleted: () => void   // call after deleting, so the page reloads
 }
 
+// One block in the grid. (You wrote this in Milestone 2.)
+// Your own blocks get a Delete link with an inline Yes/No confirmation (Milestone 5).
 
+export default function BlockCard({ block, currentUserId, onDeleted }: Props) {
+  const isMine = block.authorId === currentUserId
+  const [confirming, setConfirming] = useState(false)
 
-// YOUR TURN: this component draws one block in the grid.
-//
-// Target HTML shape (the CSS in index.css is already written for these class names):
-//
-//   <div class="block">
-//     <div class="block-box TYPE">        <- TYPE is block.type: "text", "quote" or "link"
-//       ...what goes inside depends on the type, see below...
-//     </div>
-//     <div class="block-caption">TITLE</div>   <- only if block.title exists
-//     <div class="block-meta">AUTHOR · DATE</div>
-//   </div>
-//
-// Inside the box:
-//   text  -> just block.content
-//   quote -> “block.content” in curly quotes, then <div class="block-source"> with block.source
-//   link  -> block.content, then an <a class="block-url"> to block.url (open in a new tab)
-//
-// Hints:
-//   - In JSX, `class` is written `className`.
-//   - Put JS expressions in curly braces: {block.author}
-//   - "Only if it exists": {block.title && <div>...</div>}
-//   - Different content per type: an if/else before the return, or a ternary
-//     like {block.type === 'quote' ? (...) : (...)}
-//   - Template strings work for class names: className={`block-box ${block.type}`}
+  async function handleDelete() {
+    try {
+      await deleteBlock(block.id)
+      onDeleted()
+    } catch (err) {
+        alert((err as Error).message)
+    } 
+  }
 
-export default function BlockCard({ block }: Props) {
   let inner
 
   if (block.type === 'quote') {
@@ -50,11 +42,21 @@ export default function BlockCard({ block }: Props) {
   } else {
     inner = block.content
   }
+
   return (
     <div className="block">
       <div className={`block-box ${block.type}`}>{inner}</div>
       {block.title && <div className="block-caption">{block.title}</div>}
       <div className="block-meta">{block.author} · {block.createdAt}</div>
+      {isMine && (confirming ? (
+        <div className="block-confirm">
+          delete?
+          <button className="text-button danger" onClick={handleDelete}>YES</button>
+          <button className="text-button" onClick={() => setConfirming(false)}>NO</button>
+        </div>
+      ) : (
+        <button className="text-button block-delete" onClick={() => setConfirming(true)}>delete</button>
+      ))}
     </div>
   )
 }

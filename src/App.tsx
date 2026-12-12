@@ -88,6 +88,7 @@ function App() {
             blocks={blocks.filter((b) => b.channelIds.includes(openChannel.id))}
             onBack={() => setOpenChannelId(null)}
             onChanged={reload}
+            currentUserId={session.user.id}
           />
         ) : (
           <ChannelIndex

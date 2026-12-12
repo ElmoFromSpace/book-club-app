@@ -76,3 +76,18 @@ export async function createBlock(block: NewBlock, channelId: string): Promise<v
     .insert({ block_id: data.id, channel_id: channelId })
   if (linkError) throw linkError
 }
+
+// Delete one block. Its block_channels rows go too (`on delete cascade` in your schema).
+export async function deleteBlock(blockId: string): Promise<void> {
+  // DELETE FROM blocks WHERE id = ... RETURNING id
+  const { data, error } = await supabase
+    .from('blocks')
+    .delete()
+    .eq('id', blockId)   // .eq = WHERE id = blockId
+    .select('id')
+  if (error) throw error
+
+  // Your "delete only your own blocks" policy doesn't raise an error for someone else's
+  // block; it just quietly matches zero rows. So check that something was really deleted.
+  if (data.length === 0) throw new Error('You can only delete your own blocks.')
+}

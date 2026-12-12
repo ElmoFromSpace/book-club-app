@@ -113,3 +113,9 @@ a { color: inherit; }
 .type-option:hover { border-color: var(--muted); }
 .type-option.selected { border-color: var(--ink); background: var(--ink); color: #fff; }
 .form-actions { display: flex; gap: 16px; align-items: center; }
+
+/* Delete link under your own blocks */
+.block-delete { align-self: center; font-size: 11px; }
+.block-confirm { align-self: center; display: flex; gap: 10px; align-items: baseline; font-size: 11px; color: var(--muted); }
+.block-confirm .text-button { font-size: 11px; }
+.block-confirm .danger { color: #b42318; }

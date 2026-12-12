@@ -8,9 +8,10 @@ interface Props {
   blocks: Block[]
   onBack: () => void
   onChanged: () => void   // tell App to reload after something changes
+  currentUserId: string   // the signed-in member, so blocks know if they're "mine"
 }
 
-export default function ChannelPage({ channel, blocks, onBack, onChanged }: Props) {
+export default function ChannelPage({ channel, blocks, onBack, onChanged, currentUserId }: Props) {
   // Is the new-block form open?
   const [adding, setAdding] = useState(false)
 
@@ -39,7 +40,12 @@ export default function ChannelPage({ channel, blocks, onBack, onChanged }: Prop
       <div className="block-grid">
         {blocks.map((block) => (
           // `key` lets React tell list items apart when the list changes
-          <BlockCard key={block.id} block={block} />
+          <BlockCard
+            key={block.id}
+            block={block}
+            currentUserId={currentUserId}
+            onDeleted={onChanged}
+          />
         ))}
       </div>
     </section>
