@@ -60,7 +60,7 @@ export default function ConnectPanel({ block, channels, onChanged, onClose }: Pr
           {channel.title}
         </label>
       ))}
-      
+
       {error && <p className="form-error">{error}</p>}
       <button className="text-button" onClick={onClose}>done</button>
     </div>

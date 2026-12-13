@@ -12,7 +12,8 @@ inspired by Are.na's feel (not its branding).
 | **Channel** | A board. One per book, plus theme channels ("grief", "cities") |
 | **Block** | A quote, note, question, link, or image posted by a member |
 | **Connection** | A block can live in several channels at once |
-| **Canvas** | A member's own movable flowchart: nodes + arrows (characters, themes, plot) |
+| **Canvas** | A second view of the same blocks and channels, as boxes and arrows you can edit |
+| **Link** | A member-drawn arrow between two blocks (e.g. a character map); canvas only |
 | **Meeting** | A date tied to a book, with discussion questions and RSVPs |
 
 ## Stack (and why)
@@ -27,12 +28,18 @@ inspired by Are.na's feel (not its branding).
 Key idea: we build it as a normal web app first (runs in the browser while developing),
 then wrap it for desktop at the end. That keeps the learning curve to one new thing at a time.
 
-## Canvases: decisions
+## Canvas: decisions (2026-12-12)
 
-- Each member owns their canvases. Others can **view** them (read-only) to start.
-- Nodes can optionally point at a block (e.g. a quote node links back to the quote).
-- Saved as JSON (node positions + edges) in the database.
-- Later, maybe: shared canvases that several people edit live (real-time is harder; parked for v2).
+- The canvas is **not separate data**: it shows the club's existing channels and blocks as boxes,
+  and each block-in-channel connection as an arrow. Editing on the canvas edits the same data
+  the grid shows. The grid view stays; the canvas is a second view.
+- **Block-to-channel arrows** = connections. Drawing one connects your block; deleting one disconnects it.
+- **Block-to-block arrows** = a new kind of data, *links* (`block_links` table), for things like
+  character maps. Everyone sees all links; you can delete only links you drew.
+- **Layout is personal**: everyone sees the same boxes and arrows, but where boxes sit is saved
+  per member (`node_positions` table), so nobody moves anyone else's arrangement.
+- Adding on the canvas: drag from a channel into empty space to create a new block there;
+  clicking a block opens the same edit form as the grid.
 
 ## Milestones
 
@@ -43,7 +50,11 @@ Each milestone ends with something you can click on. You write a meaningful part
 3. ✅ **Database**: Supabase project, tables for channels/blocks, load real data (learn async + SQL schema)
 4. ✅ **Accounts**: email + password sign-in; blocks show who posted them (learn auth + row-level security)
 5. ✅ **Posting**: add / edit / delete blocks, connect a block to several channels (learn forms + state)
-6. **Canvases**: React Flow canvas per user, save/load positions (learn a third-party library)
+6. **Canvas**: a graph view of channels + blocks (learn a third-party library), in four steps:
+   - 6a. Read-only graph: channels, blocks and connections drawn with React Flow; a Grid / Canvas switch
+   - 6b. Personal layout: drag boxes, positions saved per member
+   - 6c. Edit on the canvas: draw/delete arrows to connect/disconnect, create blocks, click to edit
+   - 6d. Block-to-block links: new table + rules, draw and delete links
 7. **Season & meetings**: schedule page, RSVPs
 8. **Desktop**: wrap with Tauri, build Windows + Mac installers, share with members
 
