@@ -1,0 +1,67 @@
+import type { Edge, Node } from '@xyflow/react'
+import type { Block, Channel } from '../types'
+
+// Turning the club's data into what React Flow draws.
+//
+// React Flow knows nothing about books or blocks. It wants two plain lists:
+//   nodes: the boxes.  Each needs an id, a type (which component draws it),
+//          a position {x, y} in pixels, and a `data` object handed to that component.
+//   edges: the lines.  Each needs its own id, plus a `source` and a `target` node id.
+// (Docs: https://reactflow.dev/learn/concepts/terms-and-definitions)
+//
+// Node<Data, Type> is a generic type, like List<String> in Java: it says what `data` holds.
+export type ChannelNode = Node<{ channel: Channel }, 'channel'>
+export type BlockNode = Node<{ block: Block }, 'block'>
+export type ClubNode = ChannelNode | BlockNode   // "either kind of box"
+
+// Starting layout, used until 6b saves your own arrangement:
+// channels in a row along the top, each block in a column under its first channel.
+export const COLUMN_WIDTH = 300
+const BLOCKS_TOP = 170
+const ROW_HEIGHT = 200
+
+export function buildBlockNodes(channels: Channel[], blocks: Block[]): BlockNode[] {
+  // Map is Python's dict / Java's HashMap: channel id -> its column number (0, 1, 2, ...)
+  const columnOf = new Map(channels.map((c, i) => [c.id, i]))
+  const blocksInColumn = new Map<number, number>()   // column -> how many blocks placed so far
+
+  return blocks.map((block) => {
+    const column = columnOf.get(block.channelIds[0]) ?? 0
+    const row = blocksInColumn.get(column) ?? 0
+    blocksInColumn.set(column, row + 1)
+
+    return {
+      id: block.id,
+      type: 'block',
+      position: { x: column * COLUMN_WIDTH, y: BLOCKS_TOP + row * ROW_HEIGHT },
+      data: { block },
+    }
+  })
+}
+
+// One box per channel, in a row along the top. (You wrote this in step 6a.)
+export function buildChannelNodes(channels: Channel[]): ChannelNode[] {
+  return channels.map((channel, i) => ({
+    id: channel.id,
+    type: 'channel',
+    position: {
+      x: i * COLUMN_WIDTH,
+      y: 0,
+    },
+    data: {channel},
+  }))
+    
+}
+
+// One line per block-in-channel pair: a block in 3 channels gets 3 lines.
+// flatMap = map, then flatten the list of lists into one list. (You wrote this in step 6a.)
+export function buildEdges(blocks: Block[]): Edge[] {
+  return blocks.flatMap((block) =>
+    block.channelIds.map((channelId) => ({
+      id: `${block.id}-${channelId}`,
+      source: block.id,
+      target: channelId,
+    })),
+
+  )
+}

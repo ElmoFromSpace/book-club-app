@@ -7,6 +7,7 @@ import { signOut } from './lib/auth'
 import ChannelIndex from './components/ChannelIndex'
 import ChannelPage from './components/ChannelPage'
 import SignIn from './components/SignIn'
+import CanvasView from './components/CanvasView'
 
 function App() {
   // Who is signed in. null = nobody. Supabase remembers the session between
@@ -16,6 +17,9 @@ function App() {
 
   // Which channel is open. null means "show the list of all channels".
   const [openChannelId, setOpenChannelId] = useState<string | null>(null)
+
+  // Grid (channels and blocks as pages) or Canvas (the whole club as boxes and lines).
+  const [view, setView] = useState<'grid' | 'canvas'>('grid')
 
   // The data lives in state, because it arrives later from the database.
   const [channels, setChannels] = useState<Channel[]>([])
@@ -68,9 +72,15 @@ function App() {
   return (
     <div className="app">
       <header className="topbar">
-        <button className="wordmark" onClick={() => setOpenChannelId(null)}>
-          Winter Book Club
-        </button>
+        <span className="topbar-left">
+          <button className="wordmark" onClick={() => { setView('grid'); setOpenChannelId(null) }}>
+            Winter Book Club
+          </button>
+          <span className="view-switch">
+            <button className={view === 'grid' ? 'selected' : ''} onClick={() => setView('grid')}>Grid</button>
+            <button className={view === 'canvas' ? 'selected' : ''} onClick={() => setView('canvas')}>Canvas</button>
+          </span>
+        </span>
         <span className="topbar-right">
           <span className="muted">{session.user.email}</span>
           <button className="text-button" onClick={() => signOut()}>Sign out</button>
@@ -82,6 +92,12 @@ function App() {
           <p className="muted">Loading…</p>
         ) : error ? (
           <p>Couldn't load the club: {error}</p>
+        ) : view === 'canvas' ? (
+          <CanvasView
+            channels={channels}
+            blocks={blocks}
+            onOpenChannel={(id) => { setOpenChannelId(id); setView('grid') }}
+          />
         ) : openChannel ? (
           <ChannelPage
             channel={openChannel}

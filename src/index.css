@@ -134,3 +134,35 @@ a { color: inherit; }
 .connect-option { display: flex; gap: 8px; align-items: center; cursor: pointer; }
 .connect-option input { margin: 0; accent-color: var(--ink); }
 .connect-panel .text-button { font-size: 12px; margin-top: 4px; }
+
+/* Top bar: Grid / Canvas switch */
+.topbar-left { display: flex; gap: 24px; align-items: baseline; }
+.view-switch { display: flex; gap: 2px; }
+.view-switch button { font-size: 13px; color: var(--muted); padding: 2px 8px; }
+.view-switch button:hover { color: var(--ink); }
+.view-switch button.selected { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+
+/* Canvas */
+.canvas-wrap { height: calc(100vh - 150px); border: 1px solid var(--line); }
+.canvas-wrap .react-flow { color-scheme: light; }   /* React Flow follows the system dark mode otherwise; the app is always white */
+.canvas-wrap .react-flow__edge-path { stroke: #c4c4c4; stroke-width: 1; }
+.canvas-wrap .react-flow__handle { width: 6px; height: 6px; min-width: 0; min-height: 0; background: #c4c4c4; border: 0; }
+
+.canvas-channel {
+  width: 200px; padding: 12px 14px; background: #fff;
+  border: 1px solid var(--ink); cursor: pointer;
+}
+.canvas-kind { font-family: var(--mono); font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+.canvas-channel-title { font-size: 15px; font-weight: 700; margin-top: 2px; }
+
+.canvas-block {
+  width: 180px; padding: 12px; background: #fff;
+  border: 1px solid var(--line); font-size: 12px; line-height: 1.45;
+}
+.canvas-block:hover { border-color: var(--muted); }
+.canvas-block-content {
+  display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden;
+}
+.canvas-block.quote .canvas-block-content { font-family: Georgia, serif; font-size: 13px; }
+.canvas-block-title { margin-top: 8px; font-size: 11px; }
+.canvas-block-meta { margin-top: 6px; font-family: var(--mono); font-size: 10px; color: var(--muted); }
