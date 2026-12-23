@@ -58,8 +58,8 @@ export interface NewBlock {
   source: string | null
 }
 
-// Save a new block and put it in one channel.
-export async function createBlock(block: NewBlock, channelId: string): Promise<void> {
+// Save a new block and put it in one channel. Returns the new block's id.
+export async function createBlock(block: NewBlock, channelId: string): Promise<string> {
   // INSERT INTO blocks ... RETURNING id
   // .select('id') asks for the new row back; .single() means "exactly one row, not a list".
   const { data, error } = await supabase
@@ -75,6 +75,7 @@ export async function createBlock(block: NewBlock, channelId: string): Promise<v
     .from('block_channels')
     .insert({ block_id: data.id, channel_id: channelId })
   if (linkError) throw linkError
+  return data.id
 }
 
 // Delete one block. Its block_channels rows go too (`on delete cascade` in your schema).

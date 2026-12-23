@@ -5,7 +5,7 @@ import { createBlock, updateBlock } from '../lib/api'
 interface Props {
   channelId: string        // the channel a NEW block goes into
   existing?: Block         // when editing: the block being changed. Missing (undefined) when adding.
-  onSaved: () => void      // call after saving: the form closes and the page reloads
+  onSaved: (newBlockId?: string) => void   // call after saving. Gets the id when a block was ADDED.
   onCancel: () => void     // call when the member clicks Cancel
 }
 
@@ -47,10 +47,10 @@ export default function NewBlockForm({ channelId, onSaved, onCancel, existing}: 
       
       if (existing) {
         await updateBlock(existing.id, data)
+        onSaved()
       } else {
-        await createBlock(data, channelId)
+        onSaved(await createBlock(data, channelId))
       }
-      onSaved()
 
     } catch (err) {
         setError((err as Error).message)

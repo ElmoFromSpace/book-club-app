@@ -53,7 +53,7 @@ Each milestone ends with something you can click on. You write a meaningful part
 6. **Canvas**: a graph view of channels + blocks (learn a third-party library), in four steps:
    - ✅ 6a. Read-only graph: channels, blocks and connections drawn with React Flow; a Grid / Canvas switch
    - ✅ 6b. Personal layout: drag boxes, positions saved per member
-   - 6c. Edit on the canvas: draw/delete arrows to connect/disconnect, create blocks, click to edit
+   - ✅ 6c. Edit on the canvas: draw/delete arrows to connect/disconnect, create blocks, click to edit
    - 6d. Block-to-block links: new table + rules, draw and delete links
 7. **Season & meetings**: schedule page, RSVPs
 8. **Desktop**: wrap with Tauri, build Windows + Mac installers, share with members

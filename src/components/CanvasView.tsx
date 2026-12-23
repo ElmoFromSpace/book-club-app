@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
-import { Background, Controls, ReactFlow, useEdgesState, useNodesState, type Connection, type Edge } from '@xyflow/react'
+import { Background, Controls, ReactFlow, useEdgesState, useNodesState, type Connection, type Edge, type OnConnectEnd, type ReactFlowInstance } from '@xyflow/react'
 import '@xyflow/react/dist/style.css'
 import type { Block, Channel } from '../types'
 import { connectBlock, disconnectBlock, fetchPositions, savePositions, type Position } from '../lib/api'
 import { applyPositions, buildBlockNodes, buildChannelNodes, buildEdges, type ClubNode } from '../lib/graph'
 import { nodeTypes } from './CanvasNodes'
+import NewBlockForm from './NewBlockForm'
 
 interface Props {
   channels: Channel[]
@@ -13,6 +14,14 @@ interface Props {
   onOpenChannel: (channelId: string) => void   // clicking a channel box opens it in the grid
   onChanged: () => void                        // call after a change, so the club's data reloads
 }
+
+// What the side panel is showing. A "union type": exactly one of these three shapes, and each
+// carries only the data it needs (like a sealed interface with three records in Java).
+// After checking panel.mode === 'add', TypeScript knows panel.channelId and panel.at exist.
+type Panel =
+  | { mode: 'closed' }
+  | { mode: 'add'; channelId: string; at: Position }   // new block for this channel, placed at `at`
+  | { mode: 'edit'; block: Block }
 
 // The whole club as boxes and lines. Everyone sees the same boxes and lines, but
 // where the boxes sit is personal: each member's layout is saved separately.
@@ -26,6 +35,10 @@ export default function CanvasView({ channels, blocks, currentUserId, onOpenChan
   // This member's saved layout. null = still loading.
   const [positions, setPositions] = useState<Map<string, Position> | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [panel, setPanel] = useState<Panel>({ mode: 'closed' })
+
+  // React Flow hands us this object once it's ready. We use it to convert mouse positions.
+  const [flow, setFlow] = useState<ReactFlowInstance<ClubNode, Edge> | null>(null)
 
   useEffect(() => {
     fetchPositions()
@@ -116,6 +129,53 @@ export default function CanvasView({ channels, blocks, currentUserId, onOpenChan
     return false
   }
 
+  // React Flow calls this whenever you let go of a line you were drawing, wherever that is.
+  // If it started at a channel and ended on empty canvas, that means "new block here".
+  const handleConnectEnd: OnConnectEnd = (event, line) => {
+    if (!flow || line.fromNode?.type !== 'channel' || line.toNode) return
+    const pointer = 'changedTouches' in event ? event.changedTouches[0] : event   // touch or mouse
+    const under = document.elementFromPoint(pointer.clientX, pointer.clientY)
+    if (!under?.closest('.react-flow') || under.closest('.react-flow__node')) return
+
+    // Mouse positions are in screen pixels; boxes use canvas positions, which ignore zoom and pan.
+    const spot = flow.screenToFlowPosition({ x: pointer.clientX, y: pointer.clientY })
+    handleDropOnEmpty(line.fromNode.id, { x: spot.x - 90, y: spot.y })   // 90 = half a box, to center it
+  }
+
+  // A line was dragged from a channel and dropped on empty canvas at `at`: open the add form.
+  // (You wrote these three in step 6c.)
+  function handleDropOnEmpty(channelId: string, at: Position) {
+    setError(null)
+    setPanel({ mode: 'add', channelId, at })
+  }
+
+  // A block was clicked: open the edit form, if it's your own block.
+  function handleBlockClick(block: Block) {
+    if (block.authorId !== currentUserId) {
+      return
+    }
+
+    setError(null)
+    setPanel({ mode: 'edit', block })
+  }
+
+  // The form saved. A new block also gets its spot saved: on screen (with a COPY of the Map,
+  // because React only notices new objects) and in the database.
+  async function handleSaved(newBlockId?: string) {
+    if (panel.mode === 'add' && newBlockId) {
+      setPositions(new Map(positions).set(newBlockId, panel.at))
+
+      try {
+        await savePositions([{ id: newBlockId, position: panel.at }])
+      } catch (err) {
+          setError(`your block was added, but its position wasn't saved: ${(err as Error).message}`)
+      }
+    }
+
+    setPanel({ mode: 'closed' })
+    onChanged()
+  }
+
   if (!positions) return <p className="muted">Loading…</p>
 
   return (
@@ -128,6 +188,8 @@ export default function CanvasView({ channels, blocks, currentUserId, onOpenChan
         onNodesChange={onNodesChange}
         onEdgesChange={onEdgesChange}
         isValidConnection={canConnect}
+        onInit={setFlow}
+        onConnectEnd={handleConnectEnd}
         onConnect={(line) => handleConnect(line.source, line.target)}
         onBeforeDelete={handleBeforeDelete}
         deleteKeyCode={['Backspace', 'Delete']}
@@ -135,6 +197,7 @@ export default function CanvasView({ channels, blocks, currentUserId, onOpenChan
         onSelectionDragStop={(_event, moved) => handleDragStop(moved)}   // several boxes at once
         onNodeClick={(_event, node) => {
           if (node.type === 'channel') onOpenChannel(node.id)
+          else handleBlockClick(node.data.block)
         }}
         fitView                    // zoom so everything fits when it first appears
         minZoom={0.2}
@@ -142,6 +205,25 @@ export default function CanvasView({ channels, blocks, currentUserId, onOpenChan
         <Background gap={24} size={1} color="#3a3a3a" />
         <Controls showInteractive={false} />
       </ReactFlow>
+
+      {/* key: a different key makes React build a fresh form, so switching blocks never
+          leaves the previous block's text in the fields */}
+      {panel.mode !== 'closed' && (
+        <aside className="canvas-panel">
+          <p className="muted">
+            {panel.mode === 'edit'
+              ? 'edit block'
+              : `new block in ${channels.find((c) => c.id === panel.channelId)?.title}`}
+          </p>
+          <NewBlockForm
+            key={panel.mode === 'edit' ? panel.block.id : `${panel.channelId}-${panel.at.x}-${panel.at.y}`}
+            channelId={panel.mode === 'edit' ? panel.block.channelIds[0] : panel.channelId}
+            existing={panel.mode === 'edit' ? panel.block : undefined}
+            onSaved={handleSaved}
+            onCancel={() => setPanel({ mode: 'closed' })}
+          />
+        </aside>
+      )}
     </div>
   )
 }
