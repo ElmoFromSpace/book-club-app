@@ -96,7 +96,9 @@ function App() {
           <CanvasView
             channels={channels}
             blocks={blocks}
+            currentUserId={session.user.id}
             onOpenChannel={(id) => { setOpenChannelId(id); setView('grid') }}
+            onChanged={reload}
           />
         ) : openChannel ? (
           <ChannelPage

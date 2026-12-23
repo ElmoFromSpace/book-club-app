@@ -34,6 +34,7 @@ export function buildBlockNodes(channels: Channel[], blocks: Block[]): BlockNode
     return {
       id: block.id,
       type: 'block',
+      deletable: false,   // Backspace must never remove a box
       position: { x: column * COLUMN_WIDTH, y: BLOCKS_TOP + row * ROW_HEIGHT },
       data: { block },
     }
@@ -45,6 +46,7 @@ export function buildChannelNodes(channels: Channel[]): ChannelNode[] {
   return channels.map((channel, i) => ({
     id: channel.id,
     type: 'channel',
+    deletable: false,   // Backspace must never remove a box
     position: {
       x: i * COLUMN_WIDTH,
       y: 0,
