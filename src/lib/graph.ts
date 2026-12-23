@@ -1,5 +1,6 @@
 import type { Edge, Node } from '@xyflow/react'
 import type { Block, Channel } from '../types'
+import type { Position } from './api'
 
 // Turning the club's data into what React Flow draws.
 //
@@ -14,7 +15,7 @@ export type ChannelNode = Node<{ channel: Channel }, 'channel'>
 export type BlockNode = Node<{ block: Block }, 'block'>
 export type ClubNode = ChannelNode | BlockNode   // "either kind of box"
 
-// Starting layout, used until 6b saves your own arrangement:
+// Automatic layout, used for any box you haven't moved yourself:
 // channels in a row along the top, each block in a column under its first channel.
 export const COLUMN_WIDTH = 300
 const BLOCKS_TOP = 170
@@ -64,4 +65,19 @@ export function buildEdges(blocks: Block[]): Edge[] {
     })),
 
   )
+}
+
+// Move each box to its saved spot, if it has one. Boxes you've never moved keep the
+// automatic position. (You wrote this in step 6b.)
+export function applyPositions(nodes: ClubNode[], positions: Map<string, Position>): ClubNode[] {
+  return nodes.map((node) => {
+    const saved = positions.get(node.id)
+
+    if (saved != null) {
+      return { ...node, position: saved }
+    }
+
+    return node
+
+  })
 }

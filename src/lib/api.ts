@@ -126,3 +126,31 @@ export async function disconnectBlock(blockId: string, channelId: string): Promi
   if (error) throw error
   if (data.length === 0) throw new Error('You can only disconnect your own blocks.')
 }
+
+// Where one box sits on the canvas.
+export interface Position {
+  x: number
+  y: number
+}
+
+// The signed-in member's saved layout, as a Map: box id -> { x, y }.
+// No "WHERE user_id = me" needed: the security rule only ever returns your own rows.
+export async function fetchPositions(): Promise<Map<string, Position>> {
+  const { data, error } = await supabase
+    .from('node_positions')
+    .select('node_id, x, y')
+  if (error) throw error
+  return new Map(data.map((row) => [row.node_id, { x: row.x, y: row.y }]))
+}
+
+// Save where some boxes sit. "Upsert" = insert the row, or update it if this member already
+// has one for that box (same user_id + node_id, the table's primary key).
+export async function savePositions(nodes: { id: string; position: Position }[]): Promise<void> {
+  const { error } = await supabase
+    .from('node_positions')
+    .upsert(
+      nodes.map((node) => ({ node_id: node.id, x: node.position.x, y: node.position.y })),
+      { onConflict: 'user_id,node_id' },
+    )
+  if (error) throw error
+}

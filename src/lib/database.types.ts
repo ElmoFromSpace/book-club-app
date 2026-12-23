@@ -112,6 +112,36 @@ export type Database = {
         }
         Relationships: []
       }
+      node_positions: {
+        Row: {
+          node_id: string
+          user_id: string
+          x: number
+          y: number
+        }
+        ComputedFields: never
+        Insert: {
+          node_id: string
+          user_id?: string
+          x: number
+          y: number
+        }
+        Update: {
+          node_id?: string
+          user_id?: string
+          x?: number
+          y?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "node_positions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           created_at: string

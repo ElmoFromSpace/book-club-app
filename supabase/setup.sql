@@ -141,3 +141,20 @@ insert into channels (title, description, kind) values
   ('Piranesi', 'January pick. Susanna Clarke.', 'book'),
   ('Memory', 'How the books handle remembering and misremembering.', 'theme'),
   ('Houses', 'Buildings as characters.', 'theme');
+
+-- Each member's own canvas layout: where each box (channel or block) sits.
+-- Private: you can only see and change your own rows.
+create table node_positions (
+	user_id uuid not null default auth.uid() references profiles(id) on delete cascade,
+    node_id uuid not null,
+    x double precision not null,
+    y double precision not null,
+    primary key (user_id, node_id)
+);
+
+alter table node_positions enable row level security;
+
+create policy "Members can do anything, but only with their own rows"
+	on node_positions for all to authenticated
+    using (user_id = auth.uid())
+    with check (user_id = auth.uid());
