@@ -1,0 +1,45 @@
+# Builds the Mac app on one of GitHub's own Macs, since a Mac app can only be built on a Mac.
+# Start it by hand: GitHub > Actions > "Build Mac app" > Run workflow.
+name: Build Mac app
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  mac:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      # The two compilers make one app that runs on both newer (Apple chip) and older (Intel) Macs
+      - run: rustup toolchain install stable --target aarch64-apple-darwin,x86_64-apple-darwin
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - run: npm ci
+
+      # Stop early if the settings are missing; otherwise we'd build an app that can't connect
+      - name: Check the Supabase settings
+        run: test -n "$VITE_SUPABASE_URL" && test -n "$VITE_SUPABASE_ANON_KEY"
+        env: &supabase
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+
+      - run: npx tauri build --target universal-apple-darwin --bundles dmg
+        env: *supabase
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: book-club-mac
+          path: src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg
+          if-no-files-found: error
