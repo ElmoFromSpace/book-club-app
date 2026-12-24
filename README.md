@@ -77,9 +77,14 @@ maker, so change those in Supabase's **Table Editor → channels**.
 ## Building the desktop app
 
 - **Try it in a window:** `npm run tauri dev` (needs [Rust and the C++ build tools](https://v2.tauri.app/start/prerequisites/)).
-- **Windows installer:** `npm run tauri build -- --bundles nsis`, then look in `src-tauri/target/release/bundle/nsis`.
-- **Mac app:** on GitHub, **Actions → Build Mac app → Run workflow**, then download it from the
-  finished run. It needs `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` saved as repository variables.
+- **Publish a new version:** raise `version` in `src-tauri/tauri.conf.json`, push, then on GitHub go to
+  **Actions → Release → Run workflow**. It builds both installers and publishes them; members' apps
+  then offer the update by themselves.
+
+Publishing needs three settings in the GitHub repo: the variables `VITE_SUPABASE_URL` and
+`VITE_SUPABASE_ANON_KEY`, and the secret `TAURI_SIGNING_PRIVATE_KEY`. Updates are signed with that key,
+and apps refuse any that aren't. Starting your own club? Make your own key with
+`npx tauri signer generate`, and put its public half and your repo's address in `tauri.conf.json`.
 
 The Supabase URL and anon key are built into the app, so members don't need a `.env.local` file.
 

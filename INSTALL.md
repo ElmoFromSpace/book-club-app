@@ -21,3 +21,7 @@ certificate. The steps below get past that. Only do this with a file you got fro
 ## Then
 
 Click **create an account**, and enter your email, a password (at least 6 characters) and the invite code.
+
+## Updates
+
+The app tells you when there's a new version. Click **update and restart**, and that's it.
