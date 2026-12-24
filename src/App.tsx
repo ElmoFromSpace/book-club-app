@@ -53,6 +53,12 @@ function App() {
     reload()
   }
 
+  function forgetClub() {   // it was just deleted, so open the first one that's left
+    localStorage.removeItem(LAST_CLUB)
+    setClubId(null)
+    reload()
+  }
+
   if (!authChecked) return null   // checking the saved session takes a split second
   if (!session) return <SignIn />
   if (error) {
@@ -79,6 +85,7 @@ function App() {
       onPickClub={openClub}
       onAddClub={() => setAdding(true)}
       onClubChanged={reload}
+      onClubDeleted={forgetClub}
     />
   )
 }

@@ -64,7 +64,7 @@ npm run dev
 
 Open http://localhost:5173 and click **create an account**. With an invite code you land in that
 club; without one, you start your own. The owner finds the club's invite code under the ▾ next to
-its name.
+its name, and can delete the club from the same menu.
 
 ## Channels and backgrounds
 

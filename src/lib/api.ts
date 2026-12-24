@@ -288,6 +288,12 @@ export async function newInviteCode(clubId: string): Promise<string> {
   return data
 }
 
+// Gone for every member, with everything in it. The database wants the club's name too, as a safety catch.
+export async function deleteClub(clubId: string, typedName: string): Promise<void> {
+  const { error } = await supabase.rpc('delete_club', { club: clubId, confirm_name: typedName })
+  if (error) throw error
+}
+
 export async function setVotingOpen(clubId: string, open: boolean): Promise<void> {
   const { data, error } = await supabase.from('clubs').update({ voting_open: open }).eq('id', clubId).select('id')
   if (error) throw error

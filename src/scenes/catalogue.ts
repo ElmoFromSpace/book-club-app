@@ -23,6 +23,7 @@ export const SCENE_BOOKS: SceneBook[] = [
   { id: 'poor-charlies-almanack', title: "Poor Charlie's Almanack", author: 'Charles T. Munger', cover: ['#33402b', '#e8c98a'] },
   { id: 'medium-raw', title: 'Medium Raw', author: 'Anthony Bourdain', cover: ['#8f1d1d', '#f4e6c8'] },
   { id: 'trust', title: 'Trust', author: 'Hernan Diaz', cover: ['#14382e', '#e0b85a'] },
+  { id: 'dune', title: 'Dune', author: 'Frank Herbert', cover: ['#8a3f1c', '#ffd58a'] },
 ]
 
 export const DEFAULT_COVER: [string, string] = ['#3a2230', '#f0d9b5']

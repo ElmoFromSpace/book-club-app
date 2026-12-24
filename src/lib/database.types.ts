@@ -477,6 +477,10 @@ export type Database = {
     }
     Functions: {
       create_club: { Args: { club_name: string }; Returns: string }
+      delete_club: {
+        Args: { club: string; confirm_name: string }
+        Returns: undefined
+      }
       in_intro: { Args: { block: string }; Returns: boolean }
       join_club: { Args: { invite: string }; Returns: string }
       my_club_ids: { Args: Record<PropertyKey, never>; Returns: string[] }

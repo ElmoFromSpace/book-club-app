@@ -64,7 +64,7 @@ Each milestone ends with something you can click on. You write a meaningful part
 8. ✅ **Desktop**: wrap with Tauri, build Windows + Mac installers, share with members
 
 9. ✅ **Clubs and the big redesign** (2026-12-24, built by Claude): dark mode, several clubs, voting,
-   private notebooks, a canvas per channel, channels that open like books, 13 pixel-art scenes (15 since 0.4.0: *Medium Raw* and *Trust*)
+   private notebooks, a canvas per channel, channels that open like books, 13 pixel-art scenes (16 now, with *Medium Raw*, *Trust* and *Dune*)
 
 ## Before sharing with members
 

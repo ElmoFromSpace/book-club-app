@@ -19,12 +19,13 @@ interface Props {
   onPickClub: (clubId: string) => void
   onAddClub: () => void
   onClubChanged: () => void   // the club itself changed (voting opened or closed)
+  onClubDeleted: () => void
 }
 
 type Tab = 'channels' | 'canvas' | 'meetings' | 'vote' | 'notebook'
 
 // One club: the bar along the top, the page you picked, and the open channel on top of it.
-export default function ClubView({ club, clubs, session, onPickClub, onAddClub, onClubChanged }: Props) {
+export default function ClubView({ club, clubs, session, onPickClub, onAddClub, onClubChanged, onClubDeleted }: Props) {
   const [tab, setTab] = useState<Tab>('channels')
   const [openChannelId, setOpenChannelId] = useState<string | null>(null)
   const [notesFor, setNotesFor] = useState<string | null>(null)   // channel to open the notebook at
@@ -82,7 +83,7 @@ export default function ClubView({ club, clubs, session, onPickClub, onAddClub, 
         <span className="topbar-left">
           <span className="club-name">
             <button className="wordmark" onClick={() => go('channels')}>{club.name}</button>
-            <ClubMenu clubs={clubs} current={club} members={members} isOwner={isOwner} onPick={onPickClub} onAdd={onAddClub} />
+            <ClubMenu clubs={clubs} current={club} members={members} isOwner={isOwner} onPick={onPickClub} onAdd={onAddClub} onDeleted={onClubDeleted} />
           </span>
           <nav className="view-switch">
             {tabs.map((t) => (

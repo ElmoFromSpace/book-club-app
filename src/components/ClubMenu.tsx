@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Club, Member } from '../types'
 import { fetchInviteCode, newInviteCode } from '../lib/api'
+import DeleteClub from './DeleteClub'
 
 interface Props {
   clubs: Club[]
@@ -9,10 +10,11 @@ interface Props {
   isOwner: boolean
   onPick: (clubId: string) => void
   onAdd: () => void   // start or join another club
+  onDeleted: () => void   // the owner deleted this club
 }
 
 // The arrow next to the club's name: who's in it, the invite code (owner only), and your other clubs.
-export default function ClubMenu({ clubs, current, members, isOwner, onPick, onAdd }: Props) {
+export default function ClubMenu({ clubs, current, members, isOwner, onPick, onAdd, onDeleted }: Props) {
   const [open, setOpen] = useState(false)
   const [code, setCode] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
@@ -92,6 +94,12 @@ export default function ClubMenu({ clubs, current, members, isOwner, onPick, onA
             </button>
           ))}
           <button className="text-button" onClick={() => { setOpen(false); onAdd() }}>+ start or join another</button>
+
+          {isOwner && (
+            <div className="club-menu-danger">
+              <DeleteClub club={current} memberCount={members.length} onDeleted={onDeleted} />
+            </div>
+          )}
         </div>
       )}
     </span>

@@ -237,6 +237,7 @@ button:focus-visible, a:focus-visible, select:focus-visible { outline: 2px solid
 .club-menu-panel {
   position: absolute; top: 28px; left: -8px; z-index: 12; width: 270px; padding: 4px 16px 16px;
   background: var(--panel); border: 1px solid var(--line); font-size: 13px;
+  max-height: calc(100vh - 90px); overflow-y: auto;
 }
 .menu-heading { margin: 14px 0 4px; font-family: var(--mono); font-size: 11px; color: var(--muted); }
 .club-menu-members { margin: 0; line-height: 1.5; }
@@ -245,6 +246,10 @@ button:focus-visible, a:focus-visible, select:focus-visible { outline: 2px solid
 .club-menu-club { display: block; width: 100%; padding: 5px 0; text-align: left; color: var(--muted); }
 .club-menu-club:hover, .club-menu-club.selected { color: var(--ink); }
 .club-menu-panel > .text-button { margin-top: 8px; }
+.club-menu-danger { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); }
+.club-menu-danger .danger { color: var(--danger); }
+.club-menu-danger .danger:disabled { opacity: 0.4; cursor: default; }
+.delete-club p { margin: 0 0 8px; line-height: 1.5; overflow-wrap: anywhere; }
 
 /* Channel list extras */
 .channel-row-note { margin-left: 12px; }

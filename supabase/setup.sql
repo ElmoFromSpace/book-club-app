@@ -197,6 +197,24 @@ begin
 end;
 $$;
 
+-- Delete a club you started, and everything in it: channels, blocks, notes, hours and votes go
+-- with it (on delete cascade). There's no undo, so it asks for the club's name as well.
+create function delete_club(club uuid, confirm_name text) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  if not public.owns_club(club) then raise exception 'only the club''s owner can do that'; end if;
+  if not exists (select 1 from public.clubs
+    where id = club and lower(btrim(name)) = lower(btrim(confirm_name))) then
+    raise exception 'that isn''t the club''s name';
+  end if;
+  -- Canvas layouts aren't tied to the club by a foreign key, so they're cleared by hand.
+  delete from public.node_positions where node_id in (
+    select id from public.channels where club_id = club
+    union all select id from public.blocks where club_id = club);
+  delete from public.clubs where id = club;
+end;
+$$;
+
 -- When someone signs up, create their profile. With an invite code they join that club at once
 -- (a wrong code cancels the sign-up); without one they can start a club of their own.
 create or replace function public.handle_new_user() returns trigger
@@ -388,9 +406,9 @@ grant update (type, content, title, url, source) on blocks to authenticated;
 grant update (channel_id, title, body, updated_at) on notes to authenticated;
 grant update (display_name) on profiles to authenticated;
 
-revoke execute on function create_club(text), join_club(text), new_invite_code(uuid), my_club_ids(),
+revoke execute on function create_club(text), join_club(text), new_invite_code(uuid), delete_club(uuid, text), my_club_ids(),
   owns_club(uuid), shares_club_with(uuid), voting_is_open(uuid), in_intro(uuid) from public, anon;
-grant execute on function create_club(text), join_club(text), new_invite_code(uuid), my_club_ids(),
+grant execute on function create_club(text), join_club(text), new_invite_code(uuid), delete_club(uuid, text), my_club_ids(),
   owns_club(uuid), shares_club_with(uuid), voting_is_open(uuid), in_intro(uuid) to authenticated;
 
 commit;
