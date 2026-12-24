@@ -60,11 +60,13 @@ a { color: inherit; }
   aspect-ratio: 1 / 1;
   border: 1px solid var(--line);
   padding: 18px;
-  overflow: hidden;
+  overflow: auto;            /* a long post scrolls inside its square */
+  overflow-wrap: anywhere;
   font-size: 14px;
   line-height: 1.5;
 }
 .block-box:hover { border-color: var(--muted); }
+.block-box.text { white-space: pre-wrap; }   /* keep the line breaks people typed */
 .block-box.quote { font-family: Georgia, serif; font-size: 16px; }
 .block-box.link { display: flex; flex-direction: column; justify-content: space-between; }
 .block-source { color: var(--muted); font-size: 12px; margin-top: 8px; }
@@ -396,6 +398,8 @@ select.field { appearance: auto; }
 .channel-page .channel-actions > .button-outline { background: rgb(8 8 8 / 0.86); }
 .channel-page .new-block { background: var(--bg); }
 .channel-page .block-grid { margin-top: 20px; gap: 20px; }
+.channel-page .block-grid.intro { grid-template-columns: minmax(0, 1fr); max-width: 720px; }
+.block-grid.intro .block-box { aspect-ratio: auto; padding: 24px 26px; font-size: 15px; line-height: 1.6; }
 .channel-page .block { padding: 12px; background: rgb(8 8 8 / 0.9); }
 .channel-page .block-meta { color: #b4b4b4; }
 .channel-page .connect-panel { max-height: 220px; overflow-y: auto; }

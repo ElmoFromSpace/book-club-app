@@ -129,7 +129,7 @@ export default function ChannelPage({
               )}
             </div>
           )}
-          <div className="block-grid">
+          <div className={channel.kind === 'intro' ? 'block-grid intro' : 'block-grid'}>
             {blocks.map((block) => (
               // `key` lets React tell list items apart when the list changes
               <BlockCard

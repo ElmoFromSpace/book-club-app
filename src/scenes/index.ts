@@ -4,6 +4,7 @@ import { braveNewWorld, revoltOfThePublic } from './dystopias'
 import { brothersKaramazov, crimeAndPunishment } from './russia'
 import { flyingCar, sovereignIndividual, toLive } from './journeys'
 import { chipWar, dreamMachine, innovatorsDilemma } from './machines'
+import { mediumRaw, trust } from './nights'
 import { creativeAct, poorCharlie, steppenwolf } from './quiet'
 
 // Which drawing belongs to which book. The ids match catalogue.ts.
@@ -21,6 +22,8 @@ export const SCENES: Record<string, SceneArt> = {
   steppenwolf,
   'creative-act': creativeAct,
   'poor-charlies-almanack': poorCharlie,
+  'medium-raw': mediumRaw,
+  trust,
 }
 
 const ready = new Map<string, Painter>()   // drawn once, then kept
