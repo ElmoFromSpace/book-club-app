@@ -61,7 +61,7 @@ Each milestone ends with something you can click on. You write a meaningful part
 
 ## Before sharing with members
 
-- Invite-only sign-up: right now anyone with the app could create an account
+- ✅ Invite-only sign-up: a code, checked by the database (`invite_codes` table)
 - Creating and editing channels from the app (today they're added in Supabase)
 
 ## Open questions

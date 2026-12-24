@@ -9,7 +9,7 @@ for what's done and what's next (meetings, and Windows/Mac desktop builds).
 
 ## What works today
 
-- Email + password accounts, each with a profile
+- Invite-only email + password accounts, each with a profile
 - Browse channels and their blocks in a grid
 - Add text, quote and link blocks; edit and delete your own
 - Connect a block to several channels
@@ -34,8 +34,8 @@ npm install
 
 Pick one:
 
-**A. Join an existing club.** Ask whoever runs it for their Supabase **Project URL** and
-**anon key** (sent privately, never committed), then skip to step 3.
+**A. Join an existing club.** Ask whoever runs it for their Supabase **Project URL**,
+**anon key** and an **invite code** (sent privately, never committed), then skip to step 3.
 
 **B. Start your own club.**
 
@@ -45,7 +45,12 @@ Pick one:
    service only sends to your own team, so confirmation emails wouldn't reach members.)
 3. Open **SQL Editor → New query**, paste the whole of [`supabase/setup.sql`](supabase/setup.sql)
    and click **Run**. It creates every table, the security rules and four starter channels.
-4. Copy your **Project URL** and **anon** (or **publishable**) key from the project's
+4. Sign-up is invite-only, so add a code. In a new query, run this with your own hard-to-guess code
+   (don't save it in the repo), then give it to your members:
+   ```sql
+   insert into invite_codes (code) values ('your-code-here');
+   ```
+5. Copy your **Project URL** and **anon** (or **publishable**) key from the project's
    **Connect** button or **Project Settings → API**. Don't use the `service_role` / secret key.
 
 ### 3. Add your keys
@@ -59,7 +64,8 @@ so the keys stay on your computer.
 npm run dev
 ```
 
-Open http://localhost:5173, click **New here? Create an account**, and sign up.
+Open http://localhost:5173, click **create an account**, and sign up with your
+invite code.
 
 ## Adding channels
 

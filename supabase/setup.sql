@@ -18,14 +18,28 @@ create table profiles (
   created_at   timestamptz not null default now()
 );
 
+-- Invite codes. Row Level Security with NO policies: nobody can read the codes through the app.
+-- It starts empty, so nobody can sign up until you add a code (see the README).
+create table invite_codes (
+  code       text primary key,
+  created_at timestamptz not null default now()
+);
+
+alter table invite_codes enable row level security;
+
 -- When someone signs up, create their profile automatically.
 -- The display name starts as the part of their email before the @.
+-- Sign-up is invite-only: without a valid code, the error cancels the new account.
 create function public.handle_new_user()
 returns trigger
 language plpgsql
 security definer set search_path = ''
 as $$
 begin
+  if not exists (select 1 from public.invite_codes where code = new.raw_user_meta_data ->> 'invite_code') then
+    raise exception 'invalid invite code...';
+  end if;
+
   insert into public.profiles (id, display_name)
   values (new.id, split_part(new.email, '@', 1));
   return new;
