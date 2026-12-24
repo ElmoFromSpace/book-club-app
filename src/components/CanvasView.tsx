@@ -1,15 +1,16 @@
 import { useEffect, useState } from 'react'
-import { Background, Controls, ReactFlow, useEdgesState, useNodesState, type Connection, type Edge, type OnConnectEnd, type ReactFlowInstance } from '@xyflow/react'
+import { Background, ConnectionMode, Controls, ReactFlow, useEdgesState, useNodesState, type Connection, type Edge, type OnConnectEnd, type ReactFlowInstance } from '@xyflow/react'
 import '@xyflow/react/dist/style.css'
-import type { Block, Channel } from '../types'
-import { connectBlock, disconnectBlock, fetchPositions, savePositions, type Position } from '../lib/api'
-import { applyPositions, buildBlockNodes, buildChannelNodes, buildEdges, type ClubNode } from '../lib/graph'
+import type { Block, BlockLink, Channel } from '../types'
+import { connectBlock, createLink, deleteLink, disconnectBlock, fetchPositions, savePositions, type Position } from '../lib/api'
+import { applyPositions, buildBlockNodes, buildChannelNodes, buildEdges, buildLinkEdges, type ClubNode } from '../lib/graph'
 import { nodeTypes } from './CanvasNodes'
 import NewBlockForm from './NewBlockForm'
 
 interface Props {
   channels: Channel[]
   blocks: Block[]
+  links: BlockLink[]
   currentUserId: string
   onOpenChannel: (channelId: string) => void   // clicking a channel box opens it in the grid
   onChanged: () => void                        // call after a change, so the club's data reloads
@@ -25,7 +26,7 @@ type Panel =
 
 // The whole club as boxes and lines. Everyone sees the same boxes and lines, but
 // where the boxes sit is personal: each member's layout is saved separately.
-export default function CanvasView({ channels, blocks, currentUserId, onOpenChannel, onChanged }: Props) {
+export default function CanvasView({ channels, blocks, links, currentUserId, onOpenChannel, onChanged }: Props) {
   // useNodesState is React Flow's version of useState for the node list. It also gives
   // onNodesChange, which applies drags to the list so boxes follow the mouse.
   // useEdgesState is the same for the lines: it's what lets you select one by clicking.
@@ -61,10 +62,10 @@ export default function CanvasView({ channels, blocks, currentUserId, onOpenChan
     })
   }, [channels, blocks, positions, setNodes])
 
-  // Redraw the lines whenever the blocks (and so their connections) change.
+  // Redraw the lines whenever the blocks (and so their connections) or the links change.
   useEffect(() => {
-    setEdges(buildEdges(blocks))
-  }, [blocks, setEdges])
+    setEdges([...buildEdges(blocks), ...buildLinkEdges(links)])
+  }, [blocks, links, setEdges])
 
   // React Flow calls this when you let go of the box(es) you were dragging.
   // `moved` is the list of boxes that moved. (You wrote this in step 6b.)
@@ -78,9 +79,37 @@ export default function CanvasView({ channels, blocks, currentUserId, onOpenChan
     }
   }
 
+  const isBlock = (id: string) => blocks.some((b) => b.id === id)
+
+  // A line was drawn from one block to another, or such a line was deleted.
+  async function handleLink(from: string, to: string) {
+    setError(null)
+    try {
+      await createLink(from, to)
+      onChanged()
+    } catch (err) {
+      setError(`couldn't link those blocks: ${(err as Error).message}`)
+    }
+  }
+
+  async function handleUnlink(from: string, to: string) {
+    setError(null)
+    try {
+      await deleteLink(from, to)
+      onChanged()
+    } catch (err) {
+      setError(`couldn't remove that link: ${(err as Error).message}`)
+    }
+  }
+
   // React Flow asks this while you drag a line: may it end here?
-  // Only from your own block, to a channel that block isn't in yet.
+  // Block to block: any two different blocks that aren't linked in this direction yet.
+  // Block to channel: only your own block, and only a channel it isn't in yet.
   function canConnect(line: Connection | Edge) {
+    if (isBlock(line.source) && isBlock(line.target)) {
+      return line.source !== line.target
+        && !links.some((l) => l.from === line.source && l.to === line.target)
+    }
     const block = blocks.find((b) => b.id === line.source)
     const isChannel = channels.some((c) => c.id === line.target)
     return block?.authorId === currentUserId && isChannel && !block.channelIds.includes(line.target)
@@ -124,8 +153,12 @@ export default function CanvasView({ channels, blocks, currentUserId, onOpenChan
   // screen): handleDisconnect changes the database, and the reload then removes the line.
   // That way the canvas never shows something that isn't true.
   async function handleBeforeDelete({ edges: selected }: { edges: Edge[] }) {
-    if (selected.length === 1) handleDisconnect(selected[0].source, selected[0].target)
-    else if (selected.length > 1) setError('Select one line at a time to disconnect it.')
+    if (selected.length > 1) setError('Select one line at a time to disconnect it.')
+    else if (selected.length === 1) {
+      const { source, target } = selected[0]
+      if (isBlock(target)) handleUnlink(source, target)
+      else handleDisconnect(source, target)
+    }
     return false
   }
 
@@ -190,7 +223,11 @@ export default function CanvasView({ channels, blocks, currentUserId, onOpenChan
         isValidConnection={canConnect}
         onInit={setFlow}
         onConnectEnd={handleConnectEnd}
-        onConnect={(line) => handleConnect(line.source, line.target)}
+        onConnect={(line) => {
+          if (isBlock(line.target)) handleLink(line.source, line.target)
+          else handleConnect(line.source, line.target)
+        }}
+        connectionMode={ConnectionMode.Loose}   // allow dot-to-dot between blocks; canConnect decides
         onBeforeDelete={handleBeforeDelete}
         deleteKeyCode={['Backspace', 'Delete']}
         onNodeDragStop={(_event, _node, moved) => handleDragStop(moved)}

@@ -22,3 +22,11 @@ export interface Channel {
   description: string | null
   kind: 'book' | 'theme'
 }
+
+// A line one member drew from one block to another ("this led to that").
+// Called BlockLink because 'link' is already a type of block.
+export interface BlockLink {
+  from: string        // block id
+  to: string          // block id
+  createdBy: string   // profile id of whoever drew it; only they can remove it
+}

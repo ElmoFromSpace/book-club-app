@@ -35,7 +35,8 @@ then wrap it for desktop at the end. That keeps the learning curve to one new th
   the grid shows. The grid view stays; the canvas is a second view.
 - **Block-to-channel arrows** = connections. Drawing one connects your block; deleting one disconnects it.
 - **Block-to-block arrows** = a new kind of data, *links* (`block_links` table), for things like
-  character maps. Everyone sees all links; you can delete only links you drew.
+  character maps. Everyone sees all links; any member can link any two blocks,
+  and you can delete only links you drew.
 - **Layout is personal**: everyone sees the same boxes and arrows, but where boxes sit is saved
   per member (`node_positions` table), so nobody moves anyone else's arrangement.
 - Adding on the canvas: drag from a channel into empty space to create a new block there;
@@ -50,11 +51,11 @@ Each milestone ends with something you can click on. You write a meaningful part
 3. ✅ **Database**: Supabase project, tables for channels/blocks, load real data (learn async + SQL schema)
 4. ✅ **Accounts**: email + password sign-in; blocks show who posted them (learn auth + row-level security)
 5. ✅ **Posting**: add / edit / delete blocks, connect a block to several channels (learn forms + state)
-6. **Canvas**: a graph view of channels + blocks (learn a third-party library), in four steps:
+6. ✅ **Canvas**: a graph view of channels + blocks (learn a third-party library), in four steps:
    - ✅ 6a. Read-only graph: channels, blocks and connections drawn with React Flow; a Grid / Canvas switch
    - ✅ 6b. Personal layout: drag boxes, positions saved per member
    - ✅ 6c. Edit on the canvas: draw/delete arrows to connect/disconnect, create blocks, click to edit
-   - 6d. Block-to-block links: new table + rules, draw and delete links
+   - ✅ 6d. Block-to-block links: new table + rules, draw and delete links
 7. **Season & meetings**: schedule page, RSVPs
 8. **Desktop**: wrap with Tauri, build Windows + Mac installers, share with members
 

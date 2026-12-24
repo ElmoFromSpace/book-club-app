@@ -45,6 +45,47 @@ export type Database = {
           },
         ]
       }
+      block_links: {
+        Row: {
+          created_by: string
+          from_block: string
+          to_block: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_by?: string
+          from_block: string
+          to_block: string
+        }
+        Update: {
+          created_by?: string
+          from_block?: string
+          to_block?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "block_links_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "block_links_from_block_fkey"
+            columns: ["from_block"]
+            isOneToOne: false
+            referencedRelation: "blocks"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "block_links_to_block_fkey"
+            columns: ["to_block"]
+            isOneToOne: false
+            referencedRelation: "blocks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       blocks: {
         Row: {
           author_id: string

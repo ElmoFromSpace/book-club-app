@@ -1,5 +1,5 @@
-import type { Edge, Node } from '@xyflow/react'
-import type { Block, Channel } from '../types'
+import { MarkerType, type Edge, type Node } from '@xyflow/react'
+import type { Block, BlockLink, Channel } from '../types'
 import type { Position } from './api'
 
 // Turning the club's data into what React Flow draws.
@@ -82,4 +82,24 @@ export function applyPositions(nodes: ClubNode[], positions: Map<string, Positio
     return node
 
   })
+}
+
+// How a block-to-block line looks: leaves from the bottom dot, has an arrowhead,
+// and gets the CSS class 'link-edge' (dashed, see index.css).
+export const LINK_STYLE = {
+  sourceHandle: 'link',
+  className: 'link-edge',
+  markerEnd: { type: MarkerType.ArrowClosed, color: '#7aa2f7' },
+}
+
+// One line per link between two blocks. (You wrote this in step 6d.)
+export function buildLinkEdges(links: BlockLink[]): Edge[] {
+  return links.map((link) => ({
+    id: `${link.from}-${link.to}`,
+    source: link.from,
+    target: link.to,
+    ...LINK_STYLE,
+  }))
+
+
 }

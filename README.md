@@ -5,7 +5,7 @@ A calm, Are.na-inspired app for running a book club. Members sign in and collect
 A block can live in several channels at once.
 
 Built with React + TypeScript (Vite) and Supabase. Work in progress: see [PLAN.md](PLAN.md)
-for what's done and what's next (a canvas view, meetings, and Windows/Mac desktop builds).
+for what's done and what's next (meetings, and Windows/Mac desktop builds).
 
 ## What works today
 
@@ -13,6 +13,8 @@ for what's done and what's next (a canvas view, meetings, and Windows/Mac deskto
 - Browse channels and their blocks in a grid
 - Add text, quote and link blocks; edit and delete your own
 - Connect a block to several channels
+- A canvas view of the whole club: draw lines to connect blocks to channels or to each other,
+  add and edit blocks in place, and arrange the boxes your own way
 - Members-only data: the database's security rules hide everything from signed-out visitors
   and stop members from changing each other's blocks
 

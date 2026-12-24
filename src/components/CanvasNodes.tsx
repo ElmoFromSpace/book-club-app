@@ -2,8 +2,9 @@ import { Handle, Position, type NodeProps } from '@xyflow/react'
 import type { BlockNode, ChannelNode } from '../lib/graph'
 
 // The components React Flow uses to draw each kind of box.
-// A <Handle> is a connection point: lines attach to it. Every line goes from a
-// block's top handle ("source") up to a channel's bottom handle ("target").
+// A <Handle> is a connection point: lines attach to it. Channel lines go from a block's top
+// handle up to a channel's bottom handle. Links between blocks leave from the bottom handle
+// (id "link") and arrive at the other block's top one.
 
 export function ChannelBox({ data }: NodeProps<ChannelNode>) {
   const { channel } = data
@@ -26,6 +27,7 @@ export function BlockBox({ data }: NodeProps<BlockNode>) {
       </div>
       {block.title && <div className="canvas-block-title">{block.title}</div>}
       <div className="canvas-block-meta">{block.author}</div>
+      <Handle type="source" id="link" position={Position.Bottom} />
     </div>
   )
 }

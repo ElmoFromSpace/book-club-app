@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import type { Session } from '@supabase/supabase-js'
-import type { Block, Channel } from './types'
+import type { Block, BlockLink, Channel } from './types'
 import { supabase } from './lib/supabase'
-import { fetchBlocks, fetchChannels } from './lib/api'
+import { fetchBlocks, fetchChannels, fetchLinks } from './lib/api'
 import { signOut } from './lib/auth'
 import ChannelIndex from './components/ChannelIndex'
 import ChannelPage from './components/ChannelPage'
@@ -24,6 +24,7 @@ function App() {
   // The data lives in state, because it arrives later from the database.
   const [channels, setChannels] = useState<Channel[]>([])
   const [blocks, setBlocks] = useState<Block[]>([])
+  const [links, setLinks] = useState<BlockLink[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
@@ -55,10 +56,11 @@ function App() {
   useEffect(() => {
     if (!userId) return
     setError(null)
-    Promise.all([fetchChannels(), fetchBlocks()])
-      .then(([channelRows, blockRows]) => {
+    Promise.all([fetchChannels(), fetchBlocks(), fetchLinks()])
+      .then(([channelRows, blockRows, linkRows]) => {
         setChannels(channelRows)
         setBlocks(blockRows)
+        setLinks(linkRows)
       })
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false))
@@ -96,6 +98,7 @@ function App() {
           <CanvasView
             channels={channels}
             blocks={blocks}
+            links={links}
             currentUserId={session.user.id}
             onOpenChannel={(id) => { setOpenChannelId(id); setView('grid') }}
             onChanged={reload}

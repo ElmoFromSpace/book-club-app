@@ -1,5 +1,5 @@
 import { supabase } from './supabase'
-import type { Block, Channel } from '../types'
+import type { Block, Channel, BlockLink } from '../types'
 
 // All the code that talks to the database lives here, so components
 // never need to know about Supabase. They just call these functions.
@@ -90,7 +90,7 @@ export async function deleteBlock(blockId: string): Promise<void> {
 
   // Your "delete only your own blocks" policy doesn't raise an error for someone else's
   // block; it just quietly matches zero rows. So check that something was really deleted.
-  if (data.length === 0) throw new Error('You can only delete your own blocks.')
+  if (data.length === 0) throw new Error('you can only delete your own blocks')
 }
 
 // Change an existing block's fields. Same shape as a new block; the author and date stay as they were.
@@ -104,7 +104,7 @@ export async function updateBlock(blockId: string, block: NewBlock): Promise<voi
   if (error) throw error
 
   // Like delete: your "edit only your own blocks" policy quietly matches zero rows otherwise.
-  if (data.length === 0) throw new Error('You can only edit your own blocks.')
+  if (data.length === 0) throw new Error('you can only edit your own blocks')
 }
 
 // Put an existing block into another channel (one new block_channels row).
@@ -125,7 +125,7 @@ export async function disconnectBlock(blockId: string, channelId: string): Promi
     .eq('channel_id', channelId)
     .select('block_id')
   if (error) throw error
-  if (data.length === 0) throw new Error('You can only disconnect your own blocks.')
+  if (data.length === 0) throw new Error('you can only disconnect your own blocks')
 }
 
 // Where one box sits on the canvas.
@@ -154,4 +154,34 @@ export async function savePositions(nodes: { id: string; position: Position }[])
       { onConflict: 'user_id,node_id' },
     )
   if (error) throw error
+}
+
+// Every link between blocks, drawn by any member.
+export async function fetchLinks(): Promise<BlockLink[]> {
+  const { data, error } = await supabase
+    .from('block_links')
+    .select('*')
+  if (error) throw error
+  return data.map((row) => ({ from: row.from_block, to: row.to_block, createdBy: row.created_by }))
+}
+
+// Save a new link between two blocks. created_by isn't sent: the database fills it in.
+// (You wrote these two in step 6d.)
+export async function createLink(from: string, to: string): Promise<void> {
+  const { error } = await supabase
+    .from('block_links')
+    .insert({ from_block: from, to_block: to})
+  if (error) throw error
+}
+
+// Remove a link. The policy quietly matches 0 rows when somebody else drew it, hence the check.
+export async function deleteLink(from: string, to: string): Promise<void> {
+  const { data, error } = await supabase
+    .from('block_links')
+    .delete()
+    .eq('from_block', from)
+    .eq('to_block', to)
+    .select('from_block')
+  if (error) throw error
+  if (data.length === 0) throw new Error('you can only remove links you drew')
 }

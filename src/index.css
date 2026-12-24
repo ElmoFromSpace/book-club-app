@@ -185,3 +185,6 @@ a { color: inherit; }
 }
 .canvas-panel > p { margin: 0 0 10px; font-size: 13px; }
 .canvas-panel .new-block { padding: 0; border: 0; margin: 0; }
+/* Links between blocks: dashed and blue, so they stand out from channel lines */
+.canvas-wrap .react-flow__edge.link-edge .react-flow__edge-path { stroke: #7aa2f7; stroke-width: 2; stroke-dasharray: 6 4; }
+.canvas-wrap .react-flow__edge.link-edge.selected .react-flow__edge-path { stroke: #fff; }
