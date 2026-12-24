@@ -25,3 +25,6 @@ dist-ssr
 
 # Supabase CLI scratch files (project ids, cached versions)
 supabase/.temp/
+
+# Finished installers: share these files directly, not through git
+/installers/

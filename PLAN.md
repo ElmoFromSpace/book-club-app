@@ -57,7 +57,7 @@ Each milestone ends with something you can click on. You write a meaningful part
    - ✅ 6c. Edit on the canvas: draw/delete arrows to connect/disconnect, create blocks, click to edit
    - ✅ 6d. Block-to-block links: new table + rules, draw and delete links
 7. **Season & meetings**: schedule page, RSVPs
-8. **Desktop**: wrap with Tauri, build Windows + Mac installers, share with members
+8. ✅ **Desktop**: wrap with Tauri, build Windows + Mac installers, share with members
 
 ## Before sharing with members
 

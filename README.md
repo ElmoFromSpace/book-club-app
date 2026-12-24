@@ -5,7 +5,7 @@ A calm, Are.na-inspired app for running a book club. Members sign in and collect
 A block can live in several channels at once.
 
 Built with React + TypeScript (Vite) and Supabase. Work in progress: see [PLAN.md](PLAN.md)
-for what's done and what's next (meetings, and Windows/Mac desktop builds).
+for what's done and what's next (meetings).
 
 ## What works today
 
@@ -17,6 +17,7 @@ for what's done and what's next (meetings, and Windows/Mac desktop builds).
   add and edit blocks in place, and arrange the boxes your own way
 - Members-only data: the database's security rules hide everything from signed-out visitors
   and stop members from changing each other's blocks
+- A desktop app for Windows and Mac (members: see [INSTALL.md](INSTALL.md))
 
 ## Running it
 
@@ -72,6 +73,15 @@ invite code.
 Click **+ New channel** on the front page. Any member can add one; only the person who made a
 channel can edit it, or delete it once it's empty. The starter channels from `setup.sql` have no
 maker, so change those in Supabase's **Table Editor → channels**.
+
+## Building the desktop app
+
+- **Try it in a window:** `npm run tauri dev` (needs [Rust and the C++ build tools](https://v2.tauri.app/start/prerequisites/)).
+- **Windows installer:** `npm run tauri build -- --bundles nsis`, then look in `src-tauri/target/release/bundle/nsis`.
+- **Mac app:** on GitHub, **Actions → Build Mac app → Run workflow**, then download it from the
+  finished run. It needs `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` saved as repository variables.
+
+The Supabase URL and anon key are built into the app, so members don't need a `.env.local` file.
 
 ## Project layout
 
