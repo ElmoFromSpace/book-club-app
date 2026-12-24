@@ -1,0 +1,94 @@
+import { useCallback, useEffect, useState } from 'react'
+import type { Channel, Club, Vote } from '../types'
+import { addVote, fetchVotes, removeVote, setVotingOpen } from '../lib/api'
+
+interface Props {
+  club: Club
+  books: Channel[]
+  memberCount: number
+  currentUserId: string
+  isOwner: boolean
+  onClubChanged: () => void   // the owner opened or closed voting
+}
+
+// Tick every book you'd like to read. While voting is closed, only the owner sees this page.
+export default function VotePage({ club, books, memberCount, currentUserId, isOwner, onClubChanged }: Props) {
+  const [votes, setVotes] = useState<Vote[] | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+
+  const load = useCallback(() => fetchVotes(club.id).then(setVotes), [club.id])
+  useEffect(() => {
+    load().catch((err) => setError(err.message))
+    const timer = setInterval(() => { if (!document.hidden) load().catch(() => {}) }, 5000)
+    return () => clearInterval(timer)
+  }, [load])
+
+  async function run(action: () => Promise<void>) {
+    setBusy(true)
+    setError(null)
+    try {
+      await action()
+      await load()
+    } catch (err) {
+      setError((err as Error).message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const count = (id: string) => (votes ?? []).filter((v) => v.channelId === id).length
+  const isMine = (id: string) => (votes ?? []).some((v) => v.channelId === id && v.userId === currentUserId)
+  const voters = new Set((votes ?? []).map((v) => v.userId)).size
+  const top = Math.max(0, ...books.map((b) => count(b.id)))
+  // While voting is open the order stays put, so books don't jump under your mouse.
+  const shown = club.votingOpen ? books : [...books].sort((a, b) => count(b.id) - count(a.id))
+
+  return (
+    <section className="vote">
+      <div className="page-head">
+        <h1 className="page-title">{club.votingOpen ? 'what should we read?' : 'voting is closed'}</h1>
+        {isOwner && (
+          <button
+            className="button-outline"
+            disabled={busy}
+            onClick={() => run(async () => { await setVotingOpen(club.id, !club.votingOpen); onClubChanged() })}
+          >
+            {club.votingOpen ? 'close voting' : 'open voting again'}
+          </button>
+        )}
+      </div>
+      <p className="muted">
+        {club.votingOpen ? 'pick as many as you like. ' : 'only you can see this page now. '}
+        {voters} of {memberCount} {memberCount === 1 ? 'member has' : 'members have'} voted.
+      </p>
+      {error && <p className="form-error">{error}</p>}
+
+      {books.length === 0 ? <p>add a book channel first, and it will show up here.</p> : votes && (
+        <ul className="vote-list">
+          {shown.map((book) => {
+            const n = count(book.id), mine = isMine(book.id)
+            return (
+              <li key={book.id}>
+                <button
+                  className={mine ? 'vote-row mine' : 'vote-row'}
+                  aria-pressed={mine}
+                  disabled={busy || !club.votingOpen}
+                  onClick={() => run(() => (mine ? removeVote(currentUserId, book.id) : addVote(club.id, book.id)))}
+                >
+                  <span className="vote-tick" aria-hidden>[{mine ? 'x' : ' '}]</span>
+                  <span className="vote-book">
+                    <span className="channel-row-title">{book.title}</span>
+                    {book.description && <span className="muted">{book.description}</span>}
+                  </span>
+                  <span className="vote-bar" aria-hidden><i style={{ width: `${(n / Math.max(1, memberCount)) * 100}%` }} /></span>
+                  <span className={n > 0 && n === top ? 'vote-count leading' : 'vote-count'}>{n}</span>
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+      )}
+    </section>
+  )
+}

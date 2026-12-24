@@ -1,20 +1,22 @@
 # Book Club App — Plan
 
 A desktop app (Windows + Mac) for running a winter book club. Members sign in, post to shared
-boards, and build their own movable flowcharts. Visual direction: calm, white, grid-of-blocks,
-inspired by Are.na's feel (not its branding).
+boards, and build their own movable flowcharts. Visual direction: calm, dark, grid-of-blocks,
+inspired by Are.na's feel (not its branding), with pixel-art scenes inside the channels.
 
 ## Concepts
 
 | Thing | What it is |
 |---|---|
-| **Season** | e.g. "Winter 2026": reading schedule + meeting dates |
-| **Channel** | A board. One per book, plus theme channels ("grief", "cities") |
+| **Club** | A group with its own channels, canvas, meetings and votes. Joined with an invite code |
+| **Channel** | A board. One per book, themes that belong to a book, and an intro only the owner fills |
 | **Block** | A quote, note, question, link, or image posted by a member |
 | **Connection** | A block can live in several channels at once |
 | **Canvas** | A second view of the same blocks and channels, as boxes and arrows you can edit |
 | **Link** | A member-drawn arrow between two blocks (e.g. a character map); canvas only |
-| **Meeting** | A date tied to a book, with discussion questions and RSVPs |
+| **Meeting** | Found by overlap: members mark the hours they can make, week by week |
+| **Vote** | Which books to read; the club's owner opens and closes it |
+| **Note** | Private to its writer, filed under a channel or in the scratchpad |
 
 ## Stack (and why)
 
@@ -38,7 +40,9 @@ then wrap it for desktop at the end. That keeps the learning curve to one new th
   character maps. Everyone sees all links; any member can link any two blocks,
   and you can delete only links you drew.
 - **Layout is personal**: everyone sees the same boxes and arrows, but where boxes sit is saved
-  per member (`node_positions` table), so nobody moves anyone else's arrangement.
+  per member and per canvas (`node_positions` table), so nobody moves anyone else's arrangement.
+- Since 2026-12-24 every channel also has a canvas of its own, showing only its blocks. Lines pick the
+  sides that face each other instead of always using top and bottom.
 - Adding on the canvas: drag from a channel into empty space to create a new block there;
   clicking a block opens the same edit form as the grid.
 
@@ -56,16 +60,18 @@ Each milestone ends with something you can click on. You write a meaningful part
    - ✅ 6b. Personal layout: drag boxes, positions saved per member
    - ✅ 6c. Edit on the canvas: draw/delete arrows to connect/disconnect, create blocks, click to edit
    - ✅ 6d. Block-to-block links: new table + rules, draw and delete links
-7. **Season & meetings**: schedule page, RSVPs
+7. ✅ **Meetings**: a shared week where everyone marks the hours they can make
 8. ✅ **Desktop**: wrap with Tauri, build Windows + Mac installers, share with members
+
+9. ✅ **Clubs and the big redesign** (2026-12-24, built by Claude): dark mode, several clubs, voting,
+   private notebooks, a canvas per channel, channels that open like books, 13 pixel-art scenes
 
 ## Before sharing with members
 
-- ✅ Invite-only sign-up: a code, checked by the database (`invite_codes` table)
+- ✅ Clubs are private: you need the club's invite code, checked by the database (`club_invites` table)
 - ✅ Creating and editing channels from the app: any member can add one, its maker can change it
 
 ## Open questions
 
 - How many members? (affects nothing big, but good to know for invites)
 - Do members need to post images, or text + links only to start?
-- Any private stuff, e.g. notes only the author can see?

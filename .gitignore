@@ -28,3 +28,6 @@ supabase/.temp/
 
 # Finished installers: share these files directly, not through git
 /installers/
+
+# Copies of club data: private, never on GitHub
+backups/

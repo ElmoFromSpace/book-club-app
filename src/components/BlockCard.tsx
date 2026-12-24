@@ -7,6 +7,7 @@ import ConnectPanel from './ConnectPanel'
 interface Props {
   block: Block
   currentUserId: string   // the signed-in member
+  clubId: string
   channelId: string       // the channel this grid is showing (the form needs it)
   allChannels: Channel[]  // every channel, for the connect panel
   onChanged: () => void   // call after editing, connecting or deleting, so the page reloads
@@ -15,10 +16,11 @@ interface Props {
 // One block in the grid. (You wrote this in Milestone 2.)
 // Your own blocks get Edit, Connect and Delete links; Delete asks Yes/No first (Milestone 5).
 
-export default function BlockCard({ block, currentUserId, channelId, allChannels, onChanged }: Props) {
+export default function BlockCard({ block, currentUserId, clubId, channelId, allChannels, onChanged }: Props) {
   const isMine = block.authorId === currentUserId
   const [confirming, setConfirming] = useState(false)
   const [editing, setEditing] = useState(false)
+  const [error, setError] = useState<string | null>(null)
   const [connecting, setConnecting] = useState(false)
 
   // "in 1 channel" / "in 3 channels", like Are.na's connection count
@@ -31,6 +33,7 @@ export default function BlockCard({ block, currentUserId, channelId, allChannels
     return (
       <div className="block editing">
         <NewBlockForm
+          clubId={clubId}
           existing={block}
           channelId={channelId}
           onSaved={() => {
@@ -48,7 +51,7 @@ export default function BlockCard({ block, currentUserId, channelId, allChannels
       await deleteBlock(block.id)
       onChanged()
     } catch (err) {
-        alert((err as Error).message)
+        setError((err as Error).message)
     } 
   }
 
@@ -84,6 +87,7 @@ export default function BlockCard({ block, currentUserId, channelId, allChannels
           onClose={() => setConnecting(false)}
         />
       )}
+      {error && <p className="form-error">{error}</p>}
       {isMine && !connecting && (confirming ? (
         <div className="block-confirm">
           delete?

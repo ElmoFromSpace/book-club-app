@@ -14,6 +14,40 @@ export type Database = {
   }
   public: {
     Tables: {
+      availability: {
+        Row: {
+          club_id: string
+          slot: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          club_id: string
+          slot: string
+          user_id?: string
+        }
+        Update: {
+          club_id?: string
+          slot?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "availability_club_id_fkey"
+            columns: ["club_id"]
+            isOneToOne: false
+            referencedRelation: "clubs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "availability_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       block_channels: {
         Row: {
           block_id: string
@@ -89,6 +123,7 @@ export type Database = {
       blocks: {
         Row: {
           author_id: string
+          club_id: string
           content: string
           created_at: string
           id: string
@@ -100,6 +135,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           author_id?: string
+          club_id: string
           content: string
           created_at?: string
           id?: string
@@ -110,6 +146,7 @@ export type Database = {
         }
         Update: {
           author_id?: string
+          club_id?: string
           content?: string
           created_at?: string
           id?: string
@@ -126,35 +163,65 @@ export type Database = {
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "blocks_club_id_fkey"
+            columns: ["club_id"]
+            isOneToOne: false
+            referencedRelation: "clubs"
+            referencedColumns: ["id"]
+          },
         ]
       }
       channels: {
         Row: {
+          book_id: string | null
+          club_id: string
           created_at: string
           created_by: string | null
           description: string | null
           id: string
           kind: string
+          scene: string | null
           title: string
         }
         ComputedFields: never
         Insert: {
+          book_id?: string | null
+          club_id: string
           created_at?: string
           created_by?: string | null
           description?: string | null
           id?: string
           kind: string
+          scene?: string | null
           title: string
         }
         Update: {
+          book_id?: string | null
+          club_id?: string
           created_at?: string
           created_by?: string | null
           description?: string | null
           id?: string
           kind?: string
+          scene?: string | null
           title?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "channels_book_same_club"
+            columns: ["book_id", "club_id"]
+            isOneToOne: false
+            referencedRelation: "channels"
+            referencedColumns: ["id", "club_id"]
+          },
+          {
+            foreignKeyName: "channels_club_id_fkey"
+            columns: ["club_id"]
+            isOneToOne: false
+            referencedRelation: "clubs"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "channels_created_by_fkey"
             columns: ["created_by"]
@@ -164,24 +231,100 @@ export type Database = {
           },
         ]
       }
-      invite_codes: {
+      club_invites: {
         Row: {
+          club_id: string
           code: string
-          created_at: string
         }
         ComputedFields: never
         Insert: {
+          club_id: string
           code: string
-          created_at?: string
         }
         Update: {
+          club_id?: string
           code?: string
-          created_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "club_invites_club_id_fkey"
+            columns: ["club_id"]
+            isOneToOne: true
+            referencedRelation: "clubs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      club_members: {
+        Row: {
+          club_id: string
+          joined_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          club_id: string
+          joined_at?: string
+          user_id: string
+        }
+        Update: {
+          club_id?: string
+          joined_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "club_members_club_id_fkey"
+            columns: ["club_id"]
+            isOneToOne: false
+            referencedRelation: "clubs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "club_members_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      clubs: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          owner_id: string | null
+          voting_open: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          owner_id?: string | null
+          voting_open?: boolean
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          owner_id?: string | null
+          voting_open?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "clubs_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       node_positions: {
         Row: {
+          canvas: string
           node_id: string
           user_id: string
           x: number
@@ -189,12 +332,14 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          canvas?: string
           node_id: string
           user_id?: string
           x: number
           y: number
         }
         Update: {
+          canvas?: string
           node_id?: string
           user_id?: string
           x?: number
@@ -203,6 +348,62 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "node_positions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      notes: {
+        Row: {
+          body: string
+          channel_id: string | null
+          club_id: string
+          created_at: string
+          id: string
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          body?: string
+          channel_id?: string | null
+          club_id: string
+          created_at?: string
+          id?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          body?: string
+          channel_id?: string | null
+          club_id?: string
+          created_at?: string
+          id?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notes_channel_id_fkey"
+            columns: ["channel_id"]
+            isOneToOne: false
+            referencedRelation: "channels"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notes_club_id_fkey"
+            columns: ["club_id"]
+            isOneToOne: false
+            referencedRelation: "clubs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notes_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "profiles"
@@ -229,12 +430,60 @@ export type Database = {
         }
         Relationships: []
       }
+      votes: {
+        Row: {
+          channel_id: string
+          club_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          channel_id: string
+          club_id: string
+          user_id?: string
+        }
+        Update: {
+          channel_id?: string
+          club_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "votes_channel_id_club_id_fkey"
+            columns: ["channel_id", "club_id"]
+            isOneToOne: false
+            referencedRelation: "channels"
+            referencedColumns: ["id", "club_id"]
+          },
+          {
+            foreignKeyName: "votes_club_id_fkey"
+            columns: ["club_id"]
+            isOneToOne: false
+            referencedRelation: "clubs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "votes_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      create_club: { Args: { club_name: string }; Returns: string }
+      in_intro: { Args: { block: string }; Returns: boolean }
+      join_club: { Args: { invite: string }; Returns: string }
+      my_club_ids: { Args: Record<PropertyKey, never>; Returns: string[] }
+      new_invite_code: { Args: { club: string }; Returns: string }
+      owns_club: { Args: { club: string }; Returns: boolean }
+      shares_club_with: { Args: { other: string }; Returns: boolean }
+      voting_is_open: { Args: { club: string }; Returns: boolean }
     }
     Enums: {
       [_ in never]: never

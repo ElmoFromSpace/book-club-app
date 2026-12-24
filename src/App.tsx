@@ -1,31 +1,24 @@
 import { useEffect, useState } from 'react'
 import type { Session } from '@supabase/supabase-js'
-import type { Block, BlockLink, Channel } from './types'
+import type { Club } from './types'
 import { supabase } from './lib/supabase'
-import { fetchBlocks, fetchChannels, fetchLinks } from './lib/api'
-import { signOut } from './lib/auth'
-import ChannelIndex from './components/ChannelIndex'
-import ChannelPage from './components/ChannelPage'
+import { fetchClubs } from './lib/api'
 import SignIn from './components/SignIn'
-import CanvasView from './components/CanvasView'
+import ClubGate from './components/ClubGate'
+import ClubView from './components/ClubView'
 
+const LAST_CLUB = 'last-club'   // remembered on this computer, so the app opens where you left it
+
+// Decides which screen you get: sign in -> find a club -> the club itself.
 function App() {
   // Who is signed in. null = nobody. Supabase remembers the session between
   // visits, so members stay signed in after closing the app.
   const [session, setSession] = useState<Session | null>(null)
   const [authChecked, setAuthChecked] = useState(false)
 
-  // Which channel is open. null means "show the list of all channels".
-  const [openChannelId, setOpenChannelId] = useState<string | null>(null)
-
-  // Grid (channels and blocks as pages) or Canvas (the whole club as boxes and lines).
-  const [view, setView] = useState<'grid' | 'canvas'>('grid')
-
-  // The data lives in state, because it arrives later from the database.
-  const [channels, setChannels] = useState<Channel[]>([])
-  const [blocks, setBlocks] = useState<Block[]>([])
-  const [links, setLinks] = useState<BlockLink[]>([])
-  const [loading, setLoading] = useState(true)
+  const [clubs, setClubs] = useState<Club[] | null>(null)   // null = still loading
+  const [clubId, setClubId] = useState<string | null>(() => localStorage.getItem(LAST_CLUB))
+  const [adding, setAdding] = useState(false)               // starting or joining another club
   const [error, setError] = useState<string | null>(null)
 
   // Effect 1: find out who's signed in, and keep listening for sign-in / sign-out.
@@ -34,94 +27,59 @@ function App() {
       setSession(data.session)
       setAuthChecked(true)
     })
-
-    // onAuthStateChange calls us back every time someone signs in or out.
-    const { data } = supabase.auth.onAuthStateChange((_event, newSession) => {
-      setSession(newSession)
-    })
-
-    // The function an effect returns is its "cleanup": React calls it when the
-    // component goes away, so we stop listening (like removing an event listener in Java).
+    const { data } = supabase.auth.onAuthStateChange((_event, newSession) => setSession(newSession))
+    // The function an effect returns is its "cleanup": React calls it when the component goes away.
     return () => data.subscription.unsubscribe()
   }, [])
 
-  // Bumping this number makes Effect 2 run again, i.e. "reload the data".
-  // Components call reload() after they change something.
   const [reloadCount, setReloadCount] = useState(0)
   const reload = () => setReloadCount((n) => n + 1)
 
-  // Effect 2: load the club's data whenever the signed-in member changes, or reload() is called.
-  // The list at the end means "run again whenever any of these change".
+  // Effect 2: load your clubs whenever you sign in, or reload() is called.
   const userId = session?.user.id   // ?. = "if session is null, give undefined instead of crashing"
   useEffect(() => {
-    if (!userId) return
+    if (!userId) {
+      setClubs(null)
+      return
+    }
     setError(null)
-    Promise.all([fetchChannels(), fetchBlocks(), fetchLinks()])
-      .then(([channelRows, blockRows, linkRows]) => {
-        setChannels(channelRows)
-        setBlocks(blockRows)
-        setLinks(linkRows)
-      })
-      .catch((err) => setError(err.message))
-      .finally(() => setLoading(false))
+    fetchClubs().then(setClubs).catch((err) => setError(err.message))
   }, [userId, reloadCount])
+
+  function openClub(id: string) {
+    localStorage.setItem(LAST_CLUB, id)
+    setClubId(id)
+    setAdding(false)
+    reload()
+  }
 
   if (!authChecked) return null   // checking the saved session takes a split second
   if (!session) return <SignIn />
+  if (error) {
+    return (
+      <div className="signin">
+        <p>couldn't load your clubs: {error}</p>
+        <button className="button-outline" onClick={reload}>try again</button>
+      </div>
+    )
+  }
+  if (!clubs) return <p className="muted loading">loading…</p>
+  if (clubs.length === 0 || adding) {
+    return <ClubGate onReady={openClub} onCancel={clubs.length > 0 ? () => setAdding(false) : undefined} />
+  }
 
-  const openChannel = channels.find((c) => c.id === openChannelId)
-
+  const club = clubs.find((c) => c.id === clubId) ?? clubs[0]
   return (
-    <div className="app">
-      <header className="topbar">
-        <span className="topbar-left">
-          <button className="wordmark" onClick={() => { setView('grid'); setOpenChannelId(null) }}>
-            Winter Book Club
-          </button>
-          <span className="view-switch">
-            <button className={view === 'grid' ? 'selected' : ''} onClick={() => setView('grid')}>Grid</button>
-            <button className={view === 'canvas' ? 'selected' : ''} onClick={() => setView('canvas')}>Canvas</button>
-          </span>
-        </span>
-        <span className="topbar-right">
-          <span className="muted">{session.user.email}</span>
-          <button className="text-button" onClick={() => signOut()}>Sign out</button>
-        </span>
-      </header>
-
-      <main>
-        {loading ? (
-          <p className="muted">Loading…</p>
-        ) : error ? (
-          <p>Couldn't load the club: {error}</p>
-        ) : view === 'canvas' ? (
-          <CanvasView
-            channels={channels}
-            blocks={blocks}
-            links={links}
-            currentUserId={session.user.id}
-            onOpenChannel={(id) => { setOpenChannelId(id); setView('grid') }}
-            onChanged={reload}
-          />
-        ) : openChannel ? (
-          <ChannelPage
-            channel={openChannel}
-            blocks={blocks.filter((b) => b.channelIds.includes(openChannel.id))}
-            onBack={() => setOpenChannelId(null)}
-            onChanged={reload}
-            currentUserId={session.user.id}
-            allChannels={channels}
-          />
-        ) : (
-          <ChannelIndex
-            channels={channels}
-            blocks={blocks}
-            onOpen={(id) => setOpenChannelId(id)}
-            onChanged={reload}
-          />
-        )}
-      </main>
-    </div>
+    // key: switching clubs starts the whole view afresh, so nothing carries over from the last one
+    <ClubView
+      key={club.id}
+      club={club}
+      clubs={clubs}
+      session={session}
+      onPickClub={openClub}
+      onAddClub={() => setAdding(true)}
+      onClubChanged={reload}
+    />
   )
 }
 

@@ -1,14 +1,17 @@
 import { useEffect, useState } from 'react'
-import { Background, ConnectionMode, Controls, ReactFlow, useEdgesState, useNodesState, type Connection, type Edge, type OnConnectEnd, type ReactFlowInstance } from '@xyflow/react'
+import { Background, ConnectionLineType, ConnectionMode, Controls, ReactFlow, useEdgesState, useNodesState, type Connection, type Edge, type OnConnectEnd, type ReactFlowInstance } from '@xyflow/react'
 import '@xyflow/react/dist/style.css'
 import type { Block, BlockLink, Channel } from '../types'
 import { connectBlock, createLink, deleteLink, disconnectBlock, fetchPositions, savePositions, type Position } from '../lib/api'
-import { applyPositions, buildBlockNodes, buildChannelNodes, buildEdges, buildLinkEdges, type ClubNode } from '../lib/graph'
-import { nodeTypes } from './CanvasNodes'
+import { applyPositions, buildEdges, buildLinkEdges, buildNodes, buildThemeEdges, type ClubNode } from '../lib/graph'
+import { edgeTypes, nodeTypes } from './CanvasNodes'
 import NewBlockForm from './NewBlockForm'
 
 interface Props {
-  channels: Channel[]
+  clubId: string
+  canvas: string            // which layout to load and save: 'club', or a channel's id
+  canEditIntro: boolean     // only the club's owner can put blocks in the intro
+  channels: Channel[]       // what to show: the whole club, or a single channel and its blocks
   blocks: Block[]
   links: BlockLink[]
   currentUserId: string
@@ -24,9 +27,9 @@ type Panel =
   | { mode: 'add'; channelId: string; at: Position }   // new block for this channel, placed at `at`
   | { mode: 'edit'; block: Block }
 
-// The whole club as boxes and lines. Everyone sees the same boxes and lines, but
+// Channels and blocks as boxes and lines: the whole club, or one channel on its own. Everyone sees the same boxes and lines, but
 // where the boxes sit is personal: each member's layout is saved separately.
-export default function CanvasView({ channels, blocks, links, currentUserId, onOpenChannel, onChanged }: Props) {
+export default function CanvasView({ clubId, canvas, canEditIntro, channels, blocks, links, currentUserId, onOpenChannel, onChanged }: Props) {
   // useNodesState is React Flow's version of useState for the node list. It also gives
   // onNodesChange, which applies drags to the list so boxes follow the mouse.
   // useEdgesState is the same for the lines: it's what lets you select one by clicking.
@@ -42,18 +45,18 @@ export default function CanvasView({ channels, blocks, links, currentUserId, onO
   const [flow, setFlow] = useState<ReactFlowInstance<ClubNode, Edge> | null>(null)
 
   useEffect(() => {
-    fetchPositions()
+    fetchPositions(canvas)
       .then(setPositions)
       .catch((err) => {
         setError(`Couldn't load your layout: ${(err as Error).message}`)
         setPositions(new Map())   // carry on with the automatic layout
       })
-  }, [])
+  }, [canvas])
 
   // Build the boxes once the layout has loaded, and again whenever the club's data changes.
   useEffect(() => {
     if (!positions) return
-    const automatic = [...buildChannelNodes(channels), ...buildBlockNodes(channels, blocks)]
+    const automatic = buildNodes(channels, blocks)
     setNodes((current) => {
       // Boxes already on screen stay exactly where they are. (`positions` was loaded when the
       // canvas opened, so it doesn't know about boxes you've moved since.)
@@ -64,8 +67,8 @@ export default function CanvasView({ channels, blocks, links, currentUserId, onO
 
   // Redraw the lines whenever the blocks (and so their connections) or the links change.
   useEffect(() => {
-    setEdges([...buildEdges(blocks), ...buildLinkEdges(links)])
-  }, [blocks, links, setEdges])
+    setEdges([...buildThemeEdges(channels), ...buildEdges(blocks, channels), ...buildLinkEdges(links)])
+  }, [channels, blocks, links, setEdges])
 
   // React Flow calls this when you let go of the box(es) you were dragging.
   // `moved` is the list of boxes that moved. (You wrote this in step 6b.)
@@ -73,13 +76,21 @@ export default function CanvasView({ channels, blocks, links, currentUserId, onO
     setError(null)
 
     try {
-      await savePositions(moved)
+      await savePositions(canvas, moved)
     } catch(err) {
         setError(`couldn't save your layout: ${(err as Error).message}`)
     }
   }
 
   const isBlock = (id: string) => blocks.some((b) => b.id === id)
+  const canAddTo = (channelId: string) =>
+    canEditIntro || channels.find((c) => c.id === channelId)?.kind !== 'intro'
+
+  // A block-channel line can be drawn starting from either end. Flip it so the block comes first.
+  const blockFirst = (line: Connection | Edge) =>
+    !isBlock(line.source) && isBlock(line.target)
+      ? { source: line.target, target: line.source }
+      : { source: line.source, target: line.target }
 
   // A line was drawn from one block to another, or such a line was deleted.
   async function handleLink(from: string, to: string) {
@@ -105,14 +116,15 @@ export default function CanvasView({ channels, blocks, links, currentUserId, onO
   // React Flow asks this while you drag a line: may it end here?
   // Block to block: any two different blocks that aren't linked in this direction yet.
   // Block to channel: only your own block, and only a channel it isn't in yet.
-  function canConnect(line: Connection | Edge) {
+  function canConnect(drawn: Connection | Edge) {
+    const line = blockFirst(drawn)
     if (isBlock(line.source) && isBlock(line.target)) {
       return line.source !== line.target
         && !links.some((l) => l.from === line.source && l.to === line.target)
     }
     const block = blocks.find((b) => b.id === line.source)
     const isChannel = channels.some((c) => c.id === line.target)
-    return block?.authorId === currentUserId && isChannel && !block.channelIds.includes(line.target)
+    return block?.authorId === currentUserId && isChannel && canAddTo(line.target) && !block.channelIds.includes(line.target)
   }
 
   // A line was drawn from a block to a channel: save it, then reload, which draws the line.
@@ -156,7 +168,8 @@ export default function CanvasView({ channels, blocks, links, currentUserId, onO
     if (selected.length > 1) setError('Select one line at a time to disconnect it.')
     else if (selected.length === 1) {
       const { source, target } = selected[0]
-      if (isBlock(target)) handleUnlink(source, target)
+      if (!isBlock(source)) setError("to change a theme's book, open the theme and choose edit")
+      else if (isBlock(target)) handleUnlink(source, target)
       else handleDisconnect(source, target)
     }
     return false
@@ -166,6 +179,7 @@ export default function CanvasView({ channels, blocks, links, currentUserId, onO
   // If it started at a channel and ended on empty canvas, that means "new block here".
   const handleConnectEnd: OnConnectEnd = (event, line) => {
     if (!flow || line.fromNode?.type !== 'channel' || line.toNode) return
+    if (!canAddTo(line.fromNode.id)) return
     const pointer = 'changedTouches' in event ? event.changedTouches[0] : event   // touch or mouse
     const under = document.elementFromPoint(pointer.clientX, pointer.clientY)
     if (!under?.closest('.react-flow') || under.closest('.react-flow__node')) return
@@ -199,7 +213,7 @@ export default function CanvasView({ channels, blocks, links, currentUserId, onO
       setPositions(new Map(positions).set(newBlockId, panel.at))
 
       try {
-        await savePositions([{ id: newBlockId, position: panel.at }])
+        await savePositions(canvas, [{ id: newBlockId, position: panel.at }])
       } catch (err) {
           setError(`your block was added, but its position wasn't saved: ${(err as Error).message}`)
       }
@@ -209,7 +223,7 @@ export default function CanvasView({ channels, blocks, links, currentUserId, onO
     onChanged()
   }
 
-  if (!positions) return <p className="muted">Loading…</p>
+  if (!positions) return <p className="muted">loading…</p>
 
   return (
     <div className="canvas-wrap">
@@ -218,12 +232,15 @@ export default function CanvasView({ channels, blocks, links, currentUserId, onO
         nodes={nodes}
         edges={edges}
         nodeTypes={nodeTypes}
+        edgeTypes={edgeTypes}
+        connectionLineType={ConnectionLineType.SmoothStep}
         onNodesChange={onNodesChange}
         onEdgesChange={onEdgesChange}
         isValidConnection={canConnect}
         onInit={setFlow}
         onConnectEnd={handleConnectEnd}
-        onConnect={(line) => {
+        onConnect={(drawn) => {
+          const line = blockFirst(drawn)
           if (isBlock(line.target)) handleLink(line.source, line.target)
           else handleConnect(line.source, line.target)
         }}
@@ -253,6 +270,7 @@ export default function CanvasView({ channels, blocks, links, currentUserId, onO
               : `new block in ${channels.find((c) => c.id === panel.channelId)?.title}`}
           </p>
           <NewBlockForm
+            clubId={clubId}
             key={panel.mode === 'edit' ? panel.block.id : `${panel.channelId}-${panel.at.x}-${panel.at.y}`}
             channelId={panel.mode === 'edit' ? panel.block.channelIds[0] : panel.channelId}
             existing={panel.mode === 'edit' ? panel.block : undefined}

@@ -1,6 +1,7 @@
 # Installing book club
 
-You need two things from whoever runs the club: the installer for your computer and an invite code.
+You need the installer for your computer, and an invite code from whoever runs your club.
+(No code? You can start a club of your own.)
 
 Your computer will warn you the first time, because the app isn't signed with a paid developer
 certificate. The steps below get past that. Only do this with a file you got from your club.
@@ -21,6 +22,7 @@ certificate. The steps below get past that. Only do this with a file you got fro
 ## Then
 
 Click **create an account**, and enter your email, a password (at least 6 characters) and the invite code.
+Without a code, leave that empty: you can start your own club, or enter a code later.
 
 ## Updates
 

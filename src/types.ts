@@ -20,7 +20,9 @@ export interface Channel {
   id: string
   title: string
   description: string | null
-  kind: 'book' | 'theme'
+  kind: 'book' | 'theme' | 'intro'   // intro: the club's welcome page, only the owner can change it
+  scene: string | null       // books: which background from src/scenes (null = the default one)
+  bookId: string | null      // themes: the book channel it belongs to
   createdBy: string | null   // profile id of whoever made it; null if their account is gone
 }
 
@@ -30,4 +32,36 @@ export interface BlockLink {
   from: string        // block id
   to: string          // block id
   createdBy: string   // profile id of whoever drew it; only they can remove it
+}
+
+export interface Club {
+  id: string
+  name: string
+  ownerId: string | null
+  votingOpen: boolean
+}
+
+export interface Member {
+  id: string
+  name: string
+}
+
+// One page in your private notebook. No channel = the scratchpad.
+export interface Note {
+  id: string
+  channelId: string | null
+  title: string
+  body: string
+  updatedAt: string
+}
+
+// "This member can make the hour starting at `slot`."
+export interface FreeHour {
+  userId: string
+  slot: string   // exactly as the database wrote it, so it can be deleted again
+}
+
+export interface Vote {
+  userId: string
+  channelId: string
 }

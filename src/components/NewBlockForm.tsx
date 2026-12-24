@@ -3,6 +3,7 @@ import type { Block } from '../types'
 import { createBlock, updateBlock } from '../lib/api'
 
 interface Props {
+  clubId: string
   channelId: string        // the channel a NEW block goes into
   existing?: Block         // when editing: the block being changed. Missing (undefined) when adding.
   onSaved: (newBlockId?: string) => void   // call after saving. Gets the id when a block was ADDED.
@@ -11,7 +12,7 @@ interface Props {
 
 // The form for adding a block, or editing one when `existing` is given. (You wrote it in Milestone 5.)
 
-export default function NewBlockForm({ channelId, onSaved, onCancel, existing}: Props) {
+export default function NewBlockForm({ clubId, channelId, onSaved, onCancel, existing}: Props) {
   const [type, setType] = useState<Block['type']>(existing?.type ?? 'text')
   const [title, setTitle] = useState(existing?.title ?? '')
   const [url, setUrl] = useState(existing?.url ?? '')
@@ -49,7 +50,7 @@ export default function NewBlockForm({ channelId, onSaved, onCancel, existing}: 
         await updateBlock(existing.id, data)
         onSaved()
       } else {
-        onSaved(await createBlock(data, channelId))
+        onSaved(await createBlock(clubId, data, channelId))
       }
 
     } catch (err) {
