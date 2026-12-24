@@ -10,7 +10,7 @@ for what's done and what's next (meetings, and Windows/Mac desktop builds).
 ## What works today
 
 - Invite-only email + password accounts, each with a profile
-- Browse channels and their blocks in a grid
+- Create channels, and browse their blocks in a grid
 - Add text, quote and link blocks; edit and delete your own
 - Connect a block to several channels
 - A canvas view of the whole club: draw lines to connect blocks to channels or to each other,
@@ -69,13 +69,9 @@ invite code.
 
 ## Adding channels
 
-Channels can't be created from the app yet. Add them in Supabase's **Table Editor →
-channels**, or with SQL:
-
-```sql
-insert into channels (title, description, kind)
-values ('Middlemarch', 'February pick.', 'book');   -- kind is 'book' or 'theme'
-```
+Click **+ New channel** on the front page. Any member can add one; only the person who made a
+channel can edit it, or delete it once it's empty. The starter channels from `setup.sql` have no
+maker, so change those in Supabase's **Table Editor → channels**.
 
 ## Project layout
 

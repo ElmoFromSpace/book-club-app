@@ -131,6 +131,7 @@ export type Database = {
       channels: {
         Row: {
           created_at: string
+          created_by: string | null
           description: string | null
           id: string
           kind: string
@@ -139,6 +140,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           created_at?: string
+          created_by?: string | null
           description?: string | null
           id?: string
           kind: string
@@ -146,10 +148,35 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          created_by?: string | null
           description?: string | null
           id?: string
           kind?: string
           title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "channels_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      invite_codes: {
+        Row: {
+          code: string
+          created_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          code: string
+          created_at?: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
         }
         Relationships: []
       }

@@ -59,7 +59,8 @@ create table channels (
   title       text not null,
   description text,
   kind        text not null check (kind in ('book', 'theme')),
-  created_at  timestamptz not null default now()
+  created_at  timestamptz not null default now(),
+  created_by  uuid references profiles(id) on delete set null default auth.uid()
 );
 
 create table blocks (
@@ -101,10 +102,23 @@ create policy "Members can update their own profile"
   using (id = auth.uid())
   with check (id = auth.uid());
 
--- channels (created from the Supabase dashboard for now)
+-- channels
 create policy "Members can read channels"
   on channels for select to authenticated
   using (true);
+
+create policy "Any member can create a channel under their name"
+    on channels for insert to authenticated
+    with check(created_by = auth.uid());
+
+create policy "Members can only edit channels they made"
+    on channels for update to authenticated
+    using (created_by = auth.uid())
+    with check(created_by = auth.uid());
+
+create policy "Members can delete only empty channels they made"
+    on channels for delete to authenticated
+    using(created_by = auth.uid() and not exists (select 1 from block_channels where block_channels.channel_id = channels.id));
 
 -- blocks
 create policy "Members can read all blocks"

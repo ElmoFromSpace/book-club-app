@@ -117,6 +117,7 @@ function App() {
             channels={channels}
             blocks={blocks}
             onOpen={(id) => setOpenChannelId(id)}
+            onChanged={reload}
           />
         )}
       </main>

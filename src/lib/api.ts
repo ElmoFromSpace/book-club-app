@@ -20,7 +20,53 @@ export async function fetchChannels(): Promise<Channel[]> {
 
   // The database only knows `kind` is text; our check constraint guarantees it's
   // 'book' or 'theme', so we tell TypeScript that with a cast (`as`).
-  return data.map((row) => ({ ...row, kind: row.kind as Channel['kind'] }))
+  return data.map((row) => ({
+    id: row.id,
+    title: row.title,
+    description: row.description,
+    kind: row.kind as Channel['kind'],
+    createdBy: row.created_by,
+  }))
+}
+
+// What the channel form sends. The database fills in the id, date and created_by.
+export interface NewChannel {
+  title: string
+  description: string | null
+  kind: Channel['kind']
+}
+
+// Save a new channel and return its id. (You wrote this.)
+export async function createChannel(channel: NewChannel): Promise<string> {
+  const { data, error } = await supabase
+    .from('channels')
+    .insert(channel)
+    .select('id')
+    .single()
+  if (error) throw error
+  return data.id
+}
+
+// Change a channel's title, description or kind. Only its maker can.
+export async function updateChannel(channelId: string, channel: NewChannel): Promise<void> {
+  const { data, error } = await supabase
+    .from('channels')
+    .update(channel)
+    .eq('id', channelId)
+    .select('id')
+  if (error) throw error
+  if (data.length === 0) throw new Error('you can only edit channels you made')
+}
+
+// Delete an empty channel. The policy matches 0 rows if it isn't yours or still has blocks.
+export async function deleteChannel(channelId: string): Promise<void> {
+  const { data, error } = await supabase
+    .from('channels')
+    .delete()
+    .eq('id', channelId)
+    .select('id')
+  if (error) throw error
+  if (data.length === 0) throw new Error('you can only delete empty channels you made')
 }
 
 // Every block, newest first, with the channels it is in and its author's display name.

@@ -21,6 +21,7 @@ export interface Channel {
   title: string
   description: string | null
   kind: 'book' | 'theme'
+  createdBy: string | null   // profile id of whoever made it; null if their account is gone
 }
 
 // A line one member drew from one block to another ("this led to that").

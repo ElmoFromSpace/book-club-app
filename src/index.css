@@ -188,3 +188,8 @@ a { color: inherit; }
 /* Links between blocks: dashed and blue, so they stand out from channel lines */
 .canvas-wrap .react-flow__edge.link-edge .react-flow__edge-path { stroke: #7aa2f7; stroke-width: 2; stroke-dasharray: 6 4; }
 .canvas-wrap .react-flow__edge.link-edge.selected .react-flow__edge-path { stroke: #fff; }
+
+/* Edit / delete a channel */
+.channel-tools { display: flex; gap: 14px; align-items: baseline; margin: 8px 0 0; font-size: 12px; color: var(--muted); }
+.channel-tools .text-button { font-size: 12px; }
+.channel-tools .danger { color: #b42318; }
