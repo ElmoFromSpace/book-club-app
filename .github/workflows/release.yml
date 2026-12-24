@@ -42,7 +42,7 @@ jobs:
         include:
           - os: windows-latest
             args: --bundles nsis
-          - os: macos-latest
+          - os: macos-26-intel   # GitHub often runs out of its Apple-chip Macs. Builds for both kinds.
             args: --target universal-apple-darwin --bundles app,dmg
     runs-on: ${{ matrix.os }}
     steps:
