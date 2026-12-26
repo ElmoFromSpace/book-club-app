@@ -5,6 +5,7 @@ import { brothersKaramazov, crimeAndPunishment } from './russia'
 import { flyingCar, sovereignIndividual, toLive } from './journeys'
 import { chipWar, dreamMachine, innovatorsDilemma } from './machines'
 import { dune } from './dune'
+import { misbehaving } from './misbehaving'
 import { mediumRaw, trust } from './nights'
 import { creativeAct, poorCharlie, steppenwolf } from './quiet'
 
@@ -26,6 +27,7 @@ export const SCENES: Record<string, SceneArt> = {
   'medium-raw': mediumRaw,
   trust,
   dune,
+  misbehaving,
 }
 
 const ready = new Map<string, Painter>()   // drawn once, then kept
