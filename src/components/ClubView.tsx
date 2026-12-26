@@ -8,6 +8,7 @@ import ChannelIndex from './ChannelIndex'
 import ChannelPage from './ChannelPage'
 import ClubMenu from './ClubMenu'
 import MeetingsPage from './MeetingsPage'
+import MembersPage from './MembersPage'
 import NotebookPage from './NotebookPage'
 import OpenBook from './OpenBook'
 import VotePage from './VotePage'
@@ -22,7 +23,7 @@ interface Props {
   onClubDeleted: () => void
 }
 
-type Tab = 'channels' | 'canvas' | 'meetings' | 'vote' | 'notebook'
+type Tab = 'channels' | 'canvas' | 'meetings' | 'vote' | 'notebook' | 'members'
 
 // One club: the bar along the top, the page you picked, and the open channel on top of it.
 export default function ClubView({ club, clubs, session, onPickClub, onAddClub, onClubChanged, onClubDeleted }: Props) {
@@ -64,7 +65,7 @@ export default function ClubView({ club, clubs, session, onPickClub, onAddClub, 
   const openChannel = channels.find((c) => c.id === openChannelId)
 
   // The vote page disappears for everyone but the owner once voting is closed.
-  const tabs: Tab[] = ['channels', 'canvas', 'meetings', ...(club.votingOpen || isOwner ? ['vote' as const] : []), 'notebook']
+  const tabs: Tab[] = ['channels', 'canvas', 'meetings', ...(club.votingOpen || isOwner ? ['vote' as const] : []), 'notebook', 'members']
   const shownTab = tabs.includes(tab) ? tab : 'channels'
 
   function go(next: Tab) {
@@ -128,6 +129,8 @@ export default function ClubView({ club, clubs, session, onPickClub, onAddClub, 
             isOwner={isOwner}
             onClubChanged={onClubChanged}
           />
+        ) : shownTab === 'members' ? (
+          <MembersPage club={club} members={members} currentUserId={userId} />
         ) : shownTab === 'notebook' ? (
           <NotebookPage key={notesFor ?? 'all'} clubId={club.id} channels={channels} startAt={notesFor} />
         ) : (

@@ -255,11 +255,11 @@ export async function fetchClubs(): Promise<Club[]> {
 export async function fetchMembers(clubId: string): Promise<Member[]> {
   const { data, error } = await supabase
     .from('club_members')
-    .select('user_id, profiles(display_name)')
+    .select('user_id, joined_at, profiles(display_name)')
     .eq('club_id', clubId)
     .order('joined_at')
   if (error) throw error
-  return data.map((row) => ({ id: row.user_id, name: row.profiles?.display_name ?? 'member' }))
+  return data.map((row) => ({ id: row.user_id, name: row.profiles?.display_name ?? 'member', joinedAt: row.joined_at }))
 }
 
 // .rpc() calls a function that lives in the database (see supabase/setup.sql).

@@ -15,7 +15,7 @@ inspired by Are.na's feel (not its branding), with pixel-art scenes inside the c
 | **Canvas** | A second view of the same blocks and channels, as boxes and arrows you can edit |
 | **Link** | A member-drawn arrow between two blocks (e.g. a character map); canvas only |
 | **Meeting** | Found by overlap: members mark the hours they can make, week by week |
-| **Vote** | Which books to read; the club's owner opens and closes it |
+| **Vote** | Which books to read, 2 votes each; the club's owner opens and closes it |
 | **Note** | Private to its writer, filed under a channel or in the scratchpad |
 
 ## Stack (and why)

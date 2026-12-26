@@ -2,6 +2,9 @@ import { useCallback, useEffect, useState } from 'react'
 import type { Channel, Club, Vote } from '../types'
 import { addVote, fetchVotes, removeVote, setVotingOpen } from '../lib/api'
 
+// Few enough that books rarely tie. The database enforces the same number (limit_votes in setup.sql).
+const VOTES_EACH = 2
+
 interface Props {
   club: Club
   books: Channel[]
@@ -11,7 +14,7 @@ interface Props {
   onClubChanged: () => void   // the owner opened or closed voting
 }
 
-// Tick every book you'd like to read. While voting is closed, only the owner sees this page.
+// Tick the books you'd most like to read, up to VOTES_EACH. While voting is closed, only the owner sees this page.
 export default function VotePage({ club, books, memberCount, currentUserId, isOwner, onClubChanged }: Props) {
   const [votes, setVotes] = useState<Vote[] | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -39,6 +42,7 @@ export default function VotePage({ club, books, memberCount, currentUserId, isOw
 
   const count = (id: string) => (votes ?? []).filter((v) => v.channelId === id).length
   const isMine = (id: string) => (votes ?? []).some((v) => v.channelId === id && v.userId === currentUserId)
+  const left = Math.max(0, VOTES_EACH - books.filter((b) => isMine(b.id)).length)
   const voters = new Set((votes ?? []).map((v) => v.userId)).size
   const top = Math.max(0, ...books.map((b) => count(b.id)))
   // While voting is open the order stays put, so books don't jump under your mouse.
@@ -59,13 +63,16 @@ export default function VotePage({ club, books, memberCount, currentUserId, isOw
         )}
       </div>
       <p className="muted">
-        {club.votingOpen ? 'pick as many as you like. ' : 'only you can see this page now. '}
+        {!club.votingOpen ? 'only you can see this page now. '
+          : !votes ? ''
+          : left === 0 ? `you've used your ${VOTES_EACH} votes. untick a book to change your mind. `
+          : `pick up to ${VOTES_EACH} books. you have ${left} ${left === 1 ? 'vote' : 'votes'} left. `}
         {voters} of {memberCount} {memberCount === 1 ? 'member has' : 'members have'} voted.
       </p>
       {error && <p className="form-error">{error}</p>}
 
       {books.length === 0 ? <p>add a book channel first, and it will show up here.</p> : votes && (
-        <ul className="vote-list">
+        <ul className={club.votingOpen && left === 0 ? 'vote-list full' : 'vote-list'}>
           {shown.map((book) => {
             const n = count(book.id), mine = isMine(book.id)
             return (
@@ -73,7 +80,7 @@ export default function VotePage({ club, books, memberCount, currentUserId, isOw
                 <button
                   className={mine ? 'vote-row mine' : 'vote-row'}
                   aria-pressed={mine}
-                  disabled={busy || !club.votingOpen}
+                  disabled={busy || !club.votingOpen || (!mine && left === 0)}
                   onClick={() => run(() => (mine ? removeVote(currentUserId, book.id) : addVote(club.id, book.id)))}
                 >
                   <span className="vote-tick" aria-hidden>[{mine ? 'x' : ' '}]</span>

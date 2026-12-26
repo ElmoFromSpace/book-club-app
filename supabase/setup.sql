@@ -372,7 +372,7 @@ create policy "Members can clear their own hours"
   on availability for delete to authenticated using (user_id = auth.uid());
 
 -- ---------------------------------------------------------------------------
--- Votes: tick as many books as you'd like to read. Only while voting is open.
+-- Votes: tick up to 2 books you'd like to read. Only while voting is open.
 -- ---------------------------------------------------------------------------
 
 create table votes (
@@ -391,6 +391,22 @@ create policy "Members can vote for a book while voting is open"
     and exists (select 1 from channels where channels.id = channel_id and channels.kind = 'book'));
 create policy "Members can take back their vote while voting is open"
   on votes for delete to authenticated using (user_id = auth.uid() and voting_is_open(club_id));
+
+-- The app counts too (VOTES_EACH in src/components/VotePage.tsx); this makes sure of it, whatever
+-- app someone uses. The lock makes two votes sent at the same moment wait for each other.
+create function limit_votes() returns trigger
+language plpgsql set search_path = '' as $$
+begin
+  perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(new.club_id::text || new.user_id::text, 0));
+  if (select count(*) from public.votes v join public.channels c on c.id = v.channel_id
+      where v.club_id = new.club_id and v.user_id = new.user_id and c.kind = 'book') >= 2 then
+    raise exception 'you''ve used both your votes. take one back to change your mind.';
+  end if;
+  return new;
+end;
+$$;
+revoke execute on function limit_votes() from public, anon;
+create trigger votes_limit before insert on votes for each row execute function limit_votes();
 
 -- ---------------------------------------------------------------------------
 -- Which columns the app may change at all. (Row rules can't stop someone moving a block to

@@ -292,6 +292,11 @@ select.field { appearance: auto; }
 .legend-heat { background: linear-gradient(90deg, #111, #f3c46b); }
 
 /* Voting */
+.member-list { list-style: none; padding: 0; margin: 24px 0 0; border-top: 1px solid var(--line); }
+.member-list li { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.member-name { font-size: 18px; min-width: 0; overflow-wrap: anywhere; }
+.member-list li > .muted { flex: none; }
+
 .vote-list { list-style: none; padding: 0; margin: 24px 0 0; border-top: 1px solid var(--line); }
 .vote-row {
   display: grid; grid-template-columns: 34px minmax(0, 1fr) minmax(60px, 220px) 28px; gap: 14px; align-items: center;
@@ -301,6 +306,7 @@ select.field { appearance: auto; }
 .vote-row:not(:disabled):hover .channel-row-title { text-decoration: underline; }
 .vote-tick { font-family: var(--mono); white-space: pre; color: var(--muted); }
 .vote-row.mine .vote-tick { color: var(--ink); }
+.vote-list.full .vote-row:not(.mine) :is(.vote-tick, .vote-book) { opacity: 0.45; }
 .vote-book { display: flex; flex-direction: column; gap: 2px; }
 .vote-bar { height: 6px; background: #1f1f1f; }
 .vote-bar i { display: block; height: 100%; background: #f3c46b; transition: width 0.4s; }
@@ -423,8 +429,8 @@ select.field { appearance: auto; }
   .app { padding: 0 16px 40px; }
   .topbar { position: relative; padding: 14px 0 10px; gap: 10px; margin-bottom: 24px; }
   .topbar-left { display: contents; }
-  .topbar .view-switch { order: 1; justify-content: space-between; margin: 0 -8px; width: calc(100% + 16px); }
-  .topbar .view-switch button { padding: 8px; }
+  .topbar .view-switch { order: 1; flex-wrap: wrap; gap: 0; margin: 0 -6px; width: calc(100% + 12px); }
+  .topbar .view-switch button { flex: 1 0 auto; padding: 8px 2px; }   /* they share the whole row, so all of it can be tapped */
   .topbar-right .muted { display: none; }
   .club-menu { position: static; }   /* so the panel lines up with the screen, not with the arrow */
   .club-menu-panel { top: 46px; left: 0; right: 0; width: auto; }

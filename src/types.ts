@@ -44,6 +44,7 @@ export interface Club {
 export interface Member {
   id: string
   name: string
+  joinedAt: string
 }
 
 // One page in your private notebook. No channel = the scratchpad.
