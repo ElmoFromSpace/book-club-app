@@ -1,0 +1,30 @@
+# The website lives on Cloudflare Pages now: https://winter-book-club.pages.dev
+# This publishes the small page that sends visitors there from the old GitHub Pages address,
+# https://elmofromspace.github.io/book-club-app/. It only needs running again if old-address/ changes.
+name: Old website address
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write   # proves to Pages that the upload really comes from this repo
+
+concurrency: website
+
+jobs:
+  redirect:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      # Links to any other page of the old site land on the same redirect
+      - run: cp old-address/index.html old-address/404.html
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: old-address
+      - id: deploy
+        uses: actions/deploy-pages@v5

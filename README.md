@@ -84,9 +84,10 @@ To add a background: list the book in `src/scenes/catalogue.ts`, draw it with th
   **Actions → Release → Run workflow**. It builds both installers and publishes them; members' apps
   then offer the update by themselves.
 
-- **The website:** every release also updates the website version on GitHub Pages. To update only the
-  website, run **Actions → Website → Run workflow**. (In a new repo, first set **Settings → Pages →
-  Source** to **GitHub Actions**.)
+- **The website:** [winter-book-club.pages.dev](https://winter-book-club.pages.dev), on Cloudflare Pages. It
+  updates by itself whenever `main` is pushed, so make any database change first. (For your own copy:
+  connect the repo in Cloudflare Pages with build command `npm run build` and output folder `dist`, and
+  add the two `VITE_` settings there.)
 
 Publishing needs three settings in the GitHub repo: the variables `VITE_SUPABASE_URL` and
 `VITE_SUPABASE_ANON_KEY`, and the secret `TAURI_SIGNING_PRIVATE_KEY`. Updates are signed with that key,
