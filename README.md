@@ -19,7 +19,8 @@ for what's done and what's next.
 - A private notebook, sorted by book or by channel, with a scratchpad
 - Security rules in the database: only a club's members can see it, and nobody can change
   somebody else's blocks or read their notes
-- A desktop app for Windows and Mac (members: see [INSTALL.md](INSTALL.md))
+- A desktop app for Windows and Mac (members: see [INSTALL.md](INSTALL.md)), and a website version that
+  works on phones too. Both use the same accounts and data
 
 ## Running it
 
@@ -82,6 +83,10 @@ To add a background: list the book in `src/scenes/catalogue.ts`, draw it with th
 - **Publish a new version:** raise `version` in `src-tauri/tauri.conf.json`, push, then on GitHub go to
   **Actions → Release → Run workflow**. It builds both installers and publishes them; members' apps
   then offer the update by themselves.
+
+- **The website:** every release also updates the website version on GitHub Pages. To update only the
+  website, run **Actions → Website → Run workflow**. (In a new repo, first set **Settings → Pages →
+  Source** to **GitHub Actions**.)
 
 Publishing needs three settings in the GitHub repo: the variables `VITE_SUPABASE_URL` and
 `VITE_SUPABASE_ANON_KEY`, and the secret `TAURI_SIGNING_PRIVATE_KEY`. Updates are signed with that key,

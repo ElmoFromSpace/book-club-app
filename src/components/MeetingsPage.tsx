@@ -153,6 +153,7 @@ export default function MeetingsPage({ clubId, members, currentUserId }: Props) 
       </div>
       <p className="muted">
         {past ? 'a past week, just for looking back.' : 'drag over the hours you can make. drag again to clear them. times are in your own time zone.'}
+        {!past && <span className="touch-only"> to scroll, swipe on the times at the left.</span>}
       </p>
       {error && <p className="form-error">{error}</p>}
 

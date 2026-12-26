@@ -1,7 +1,7 @@
 # Publishes a new version of the desktop app for Windows and Mac.
 #   1. Raise "version" in src-tauri/tauri.conf.json and push.
 #   2. GitHub > Actions > Release > Run workflow.
-# When both builds succeed, the release goes public and everyone's app offers the update.
+# When both builds succeed, the release goes public, everyone's app offers the update, and the website follows.
 name: Release
 
 on:
@@ -84,3 +84,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/${{ needs.prepare.outputs.release_id }}" -F draft=false -f make_latest=true --jq .html_url
+
+  # The website gets the same version, once the app is out
+  website:
+    needs: publish
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/website.yml

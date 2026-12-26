@@ -253,12 +253,20 @@ export default function CanvasView({ clubId, canvas, canEditIntro, channels, blo
           if (node.type === 'channel') onOpenChannel(node.id)
           else handleBlockClick(node.data.block)
         }}
-        fitView                    // zoom so everything fits when it first appears
+        fitView                    // zoom so everything fits when it first appears...
+        fitViewOptions={{ minZoom: window.innerWidth <= 600 ? 0.5 : undefined }}   // ...but stay readable on a phone
         minZoom={0.2}
       >
         <Background gap={24} size={1} color="#3a3a3a" />
         <Controls showInteractive={false} />
       </ReactFlow>
+
+      {/* Phones have no Backspace key, so a selected line gets a button (hidden when there's a mouse) */}
+      {panel.mode === 'closed' && edges.some((e) => e.selected) && (
+        <button className="button-outline canvas-remove" onClick={() => handleBeforeDelete({ edges: edges.filter((e) => e.selected) })}>
+          remove this line
+        </button>
+      )}
 
       {/* key: a different key makes React build a fresh form, so switching blocks never
           leaves the previous block's text in the fields */}
