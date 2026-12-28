@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { Channel, Club, Vote } from '../types'
 import { addVote, fetchVotes, removeVote, setVotingOpen } from '../lib/api'
 
@@ -45,8 +45,10 @@ export default function VotePage({ club, books, memberCount, currentUserId, isOw
   const left = Math.max(0, VOTES_EACH - books.filter((b) => isMine(b.id)).length)
   const voters = new Set((votes ?? []).map((v) => v.userId)).size
   const top = Math.max(0, ...books.map((b) => count(b.id)))
-  // While voting is open the order stays put, so books don't jump under your mouse.
-  const shown = club.votingOpen ? books : [...books].sort((a, b) => count(b.id) - count(a.id))
+  // Most votes first. Books with the same number of votes share a rank and keep their usual order.
+  const shown = [...books].sort((a, b) => count(b.id) - count(a.id))
+  const rank = (n: number) => 1 + books.filter((b) => count(b.id) > n).length
+  const list = useSlidingRows(shown.map((b) => b.id).join(' '))
 
   return (
     <section className="vote">
@@ -72,17 +74,20 @@ export default function VotePage({ club, books, memberCount, currentUserId, isOw
       {error && <p className="form-error">{error}</p>}
 
       {books.length === 0 ? <p>add a book channel first, and it will show up here.</p> : votes && (
-        <ul className={club.votingOpen && left === 0 ? 'vote-list full' : 'vote-list'}>
+        <ul ref={list} className={club.votingOpen && left === 0 ? 'vote-list full' : 'vote-list'}>
           {shown.map((book) => {
             const n = count(book.id), mine = isMine(book.id)
             return (
-              <li key={book.id}>
+              <li key={book.id} data-id={book.id}>
                 <button
                   className={mine ? 'vote-row mine' : 'vote-row'}
                   aria-pressed={mine}
                   disabled={busy || !club.votingOpen || (!mine && left === 0)}
                   onClick={() => run(() => (mine ? removeVote(currentUserId, book.id) : addVote(club.id, book.id)))}
                 >
+                  <span className={n > 0 && n === top ? 'vote-rank leading' : 'vote-rank'}>
+                    {n > 0 ? rank(n) : <span aria-hidden>-</span>}
+                  </span>
                   <span className="vote-tick" aria-hidden>[{mine ? 'x' : ' '}]</span>
                   <span className="vote-book">
                     <span className="channel-row-title">{book.title}</span>
@@ -98,4 +103,37 @@ export default function VotePage({ club, books, memberCount, currentUserId, isOw
       )}
     </section>
   )
+}
+
+const SLIDE_MS = 600
+
+// When the order changes, slides each row from its old place to its new one. Clicks wait until the
+// rows settle, so you can't vote for a book that just moved under your mouse.
+function useSlidingRows(order: string) {
+  const list = useRef<HTMLUListElement>(null)
+  const last = useRef({ order: '', tops: new Map<string, number>() })
+
+  useLayoutEffect(() => {
+    if (!list.current) return
+    const rows = [...list.current.children] as HTMLElement[]
+    const tops = new Map(rows.map((row) => [row.dataset.id!, row.offsetTop]))
+    const before = last.current
+    last.current = { order, tops }
+    if (before.order === order || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+
+    for (const row of rows) {
+      const from = before.tops.get(row.dataset.id!)
+      const moved = from === undefined ? 0 : from - row.offsetTop
+      if (moved === 0) continue
+      // A book on its way up passes in front of the ones it overtakes.
+      const zIndex = moved > 0 ? 2 : 1
+      row.animate(
+        [{ transform: `translateY(${moved}px)`, zIndex }, { transform: 'none', zIndex }],
+        { duration: SLIDE_MS, easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)' },
+      )
+    }
+    list.current.animate([{ pointerEvents: 'none' }, { pointerEvents: 'none' }], SLIDE_MS)
+  })
+
+  return list
 }

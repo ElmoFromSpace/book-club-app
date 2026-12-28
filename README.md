@@ -15,7 +15,7 @@ for what's done and what's next.
 - A canvas for the whole club and one for each channel: draw lines between blocks and channels,
   add and edit blocks in place, and arrange the boxes your own way
 - Meetings: everyone marks the hours they can make, week by week, and the best times light up
-- Voting on what to read, with 2 votes each, which the club's owner opens and closes
+- Voting on what to read, with 2 votes each and a live ranking, which the club's owner opens and closes
 - A list of who's in the club
 - A private notebook, sorted by book or by channel, with a scratchpad
 - Security rules in the database: only a club's members can see it, and nobody can change
