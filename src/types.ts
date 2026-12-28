@@ -14,6 +14,15 @@ export interface Block {
   author: string         // the poster's display name, from the profiles table
   createdAt: string      // ISO date, e.g. "2026-12-01"
   channelIds: string[]   // a block can live in several channels
+  commentCount: number
+}
+
+export interface Comment {
+  id: string
+  authorId: string
+  author: string
+  body: string
+  createdAt: string   // full ISO date and time
 }
 
 export interface Channel {

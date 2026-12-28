@@ -1,6 +1,9 @@
 import type { Block, Channel } from '../types'
 import { deleteBlock } from '../lib/api'
+import { commentLabel } from '../lib/labels'
 import { useState } from 'react'
+import BlockContent from './BlockContent'
+import Comments from './Comments'
 import NewBlockForm from './NewBlockForm'
 import ConnectPanel from './ConnectPanel'
 
@@ -22,6 +25,7 @@ export default function BlockCard({ block, currentUserId, clubId, channelId, all
   const [editing, setEditing] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [connecting, setConnecting] = useState(false)
+  const [showComments, setShowComments] = useState(false)
 
   // "in 1 channel" / "in 3 channels", like Are.na's connection count
   const n = block.channelIds.length
@@ -55,30 +59,15 @@ export default function BlockCard({ block, currentUserId, clubId, channelId, all
     } 
   }
 
-  let inner
-
-  if (block.type === 'quote') {
-    inner = (
-      <>
-        “{block.content}”
-        <div className="block-source">{block.source}</div>
-      </>
-    )
-  } else if (block.type === 'link') {
-    inner = (
-      <>
-        {block.content}
-        <a className="block-url" href={block.url ?? undefined} target="_blank" rel="noreferrer">{block.url}</a>
-      </>)
-  } else {
-    inner = block.content
-  }
-
   return (
     <div className="block">
-      <div className={`block-box ${block.type}`}>{inner}</div>
+      <div className={`block-box ${block.type}`}><BlockContent block={block} /></div>
       {block.title && <div className="block-caption">{block.title}</div>}
       <div className="block-meta">{block.author} · {block.createdAt} · {channelCount}</div>
+      <button className="text-button block-comments" aria-expanded={showComments} onClick={() => setShowComments(!showComments)}>
+        {showComments ? 'hide comments' : commentLabel(block.commentCount)}
+      </button>
+      {showComments && <Comments blockId={block.id} currentUserId={currentUserId} onChanged={onChanged} />}
       {connecting && (
         <ConnectPanel
           block={block}

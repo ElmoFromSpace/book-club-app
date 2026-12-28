@@ -1,5 +1,6 @@
 import { BaseEdge, getSmoothStepPath, Handle, Position, useInternalNode, type EdgeProps, type NodeProps } from '@xyflow/react'
 import { pickSides, sidePoint, type BlockNode, type Box, type ChannelNode, type SideName } from '../lib/graph'
+import { commentLabel } from '../lib/labels'
 
 const SIDES: Record<SideName, Position> = {
   top: Position.Top, right: Position.Right, bottom: Position.Bottom, left: Position.Left,
@@ -32,7 +33,7 @@ export function BlockBox({ data }: NodeProps<BlockNode>) {
         {block.type === 'quote' ? `“${block.content}”` : block.content}
       </div>
       {block.title && <div className="canvas-block-title">{block.title}</div>}
-      <div className="canvas-block-meta">{block.author}</div>
+      <div className="canvas-block-meta">{block.author}{block.commentCount > 0 && ` · ${commentLabel(block.commentCount)}`}</div>
       <Dots />
     </div>
   )

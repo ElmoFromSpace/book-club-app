@@ -13,7 +13,8 @@ for what's done and what's next.
 - Channels with an animated background for the book they're about; themes share their book's
 - Text, quote and link blocks; edit and delete your own, and connect them to several channels
 - A canvas for the whole club and one for each channel: draw lines between blocks and channels,
-  add and edit blocks in place, and arrange the boxes your own way
+  add and edit blocks in place, arrange the boxes your own way, and click a block to read all of it
+- Comments on blocks, tucked away until you open them
 - Meetings: everyone marks the hours they can make, week by week, and the best times light up
 - Voting on what to read, with 2 votes each and a live ranking, which the club's owner opens and closes
 - A list of who's in the club

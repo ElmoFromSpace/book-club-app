@@ -67,14 +67,14 @@ export default function NewBlockForm({ clubId, channelId, onSaved, onCancel, exi
         <button key={t} type="button" className={t === type ? 'type-option selected' : 'type-option'} onClick={() => setType(t)}>{t}</button>
       ))}</div>
 
-      <textarea className="field" placeholder='write something insightful (no pressure)...' rows={5} value={content} onChange={(e) => setContent(e.target.value)} />
+      <textarea className="field" placeholder='write something insightful (no pressure)...' rows={5} spellCheck value={content} onChange={(e) => setContent(e.target.value)} />
 
       {type === 'quote' && (
         <input className='field' placeholder='source, e.g. p42' value={source} onChange={(e) => setSource(e.target.value)} />
       )}
 
       {type === 'link' && (
-        <input className='field' placeholder='paste url here' value={url} onChange={(e) => setUrl(e.target.value)} />
+        <input className='field' placeholder='paste url here' spellCheck={false} value={url} onChange={(e) => setUrl(e.target.value)} />
       )}
 
       <input className='field' placeholder='title (optional)' value={title} onChange={(e) => setTitle(e.target.value)} />

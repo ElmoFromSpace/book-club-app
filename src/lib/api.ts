@@ -1,5 +1,5 @@
 import { supabase } from './supabase'
-import type { Block, BlockLink, Channel, Club, FreeHour, Member, Note, Vote } from '../types'
+import type { Block, BlockLink, Channel, Club, Comment, FreeHour, Member, Note, Vote } from '../types'
 
 // All the code that talks to the database lives here, so components
 // never need to know about Supabase. They just call these functions.
@@ -81,7 +81,7 @@ export async function deleteChannel(channelId: string): Promise<void> {
 export async function fetchBlocks(clubId: string): Promise<Block[]> {
   const { data, error } = await supabase
     .from('blocks')
-    .select('*, block_channels(channel_id), author:profiles(display_name)')
+    .select('*, block_channels(channel_id), author:profiles(display_name), comments(count)')
     .eq('club_id', clubId)
     .order('created_at', { ascending: false })   // newest first, like Are.na
   
@@ -98,7 +98,8 @@ export async function fetchBlocks(clubId: string): Promise<Block[]> {
     authorId: row.author_id,
 
     createdAt: row.created_at.slice(0,10),
-    channelIds: row.block_channels.map((bc: { channel_id: string}) => bc.channel_id)
+    channelIds: row.block_channels.map((bc: { channel_id: string}) => bc.channel_id),
+    commentCount: row.comments[0]?.count ?? 0,
   }))
 }
 
@@ -180,6 +181,38 @@ export async function disconnectBlock(blockId: string, channelId: string): Promi
     .select('block_id')
   if (error) throw error
   if (data.length === 0) throw new Error('you can only disconnect your own blocks')
+}
+
+// ---------------------------------------------------------------------------
+// Comments
+// ---------------------------------------------------------------------------
+
+// One block's comments, oldest first, like a conversation.
+export async function fetchComments(blockId: string): Promise<Comment[]> {
+  const { data, error } = await supabase
+    .from('comments')
+    .select('*, author:profiles(display_name)')
+    .eq('block_id', blockId)
+    .order('created_at')
+  if (error) throw error
+  return data.map((row) => ({
+    id: row.id,
+    authorId: row.author_id,
+    author: row.author?.display_name ?? 'former member',
+    body: row.body,
+    createdAt: row.created_at,
+  }))
+}
+
+export async function addComment(blockId: string, body: string): Promise<void> {
+  const { error } = await supabase.from('comments').insert({ block_id: blockId, body })
+  if (error) throw error
+}
+
+export async function deleteComment(commentId: string): Promise<void> {
+  const { data, error } = await supabase.from('comments').delete().eq('id', commentId).select('id')
+  if (error) throw error
+  if (data.length === 0) throw new Error('you can only delete your own comments')
 }
 
 // Where one box sits on the canvas.

@@ -5,6 +5,7 @@ import type { Block, BlockLink, Channel } from '../types'
 import { connectBlock, createLink, deleteLink, disconnectBlock, fetchPositions, savePositions, type Position } from '../lib/api'
 import { applyPositions, buildEdges, buildLinkEdges, buildNodes, buildThemeEdges, type ClubNode } from '../lib/graph'
 import { edgeTypes, nodeTypes } from './CanvasNodes'
+import ExpandedBlock from './ExpandedBlock'
 import NewBlockForm from './NewBlockForm'
 
 interface Props {
@@ -19,12 +20,13 @@ interface Props {
   onChanged: () => void                        // call after a change, so the club's data reloads
 }
 
-// What the side panel is showing. A "union type": exactly one of these three shapes, and each
-// carries only the data it needs (like a sealed interface with three records in Java).
+// What's open on top of the canvas: an expanded block, or a form in the side panel. A "union type": exactly one of these shapes, and each
+// carries only the data it needs (like a sealed interface with records in Java).
 // After checking panel.mode === 'add', TypeScript knows panel.channelId and panel.at exist.
 type Panel =
   | { mode: 'closed' }
   | { mode: 'add'; channelId: string; at: Position }   // new block for this channel, placed at `at`
+  | { mode: 'expanded'; blockId: string; from: DOMRect | null }   // `from`: where its box is on screen
   | { mode: 'edit'; block: Block }
 
 // Channels and blocks as boxes and lines: the whole club, or one channel on its own. Everyone sees the same boxes and lines, but
@@ -196,15 +198,14 @@ export default function CanvasView({ clubId, canvas, canEditIntro, channels, blo
     setPanel({ mode: 'add', channelId, at })
   }
 
-  // A block was clicked: open the edit form, if it's your own block.
-  function handleBlockClick(block: Block) {
-    if (block.authorId !== currentUserId) {
-      return
-    }
-
+  // A block was clicked: expand it, growing out of its box.
+  function handleBlockClick(block: Block, at: Element | null) {
     setError(null)
-    setPanel({ mode: 'edit', block })
+    setPanel({ mode: 'expanded', blockId: block.id, from: at?.getBoundingClientRect() ?? null })
   }
+
+  // Looked up fresh each time, so it shows the newest version after a reload.
+  const expanded = panel.mode === 'expanded' ? blocks.find((b) => b.id === panel.blockId) : undefined
 
   // The form saved. A new block also gets its spot saved: on screen (with a COPY of the Map,
   // because React only notices new objects) and in the database.
@@ -249,9 +250,9 @@ export default function CanvasView({ clubId, canvas, canEditIntro, channels, blo
         deleteKeyCode={['Backspace', 'Delete']}
         onNodeDragStop={(_event, _node, moved) => handleDragStop(moved)}
         onSelectionDragStop={(_event, moved) => handleDragStop(moved)}   // several boxes at once
-        onNodeClick={(_event, node) => {
+        onNodeClick={(event, node) => {
           if (node.type === 'channel') onOpenChannel(node.id)
-          else handleBlockClick(node.data.block)
+          else handleBlockClick(node.data.block, (event.target as Element).closest('.react-flow__node'))
         }}
         fitView                    // zoom so everything fits when it first appears...
         fitViewOptions={{ minZoom: window.innerWidth <= 600 ? 0.5 : undefined }}   // ...but stay readable on a phone
@@ -268,9 +269,20 @@ export default function CanvasView({ clubId, canvas, canEditIntro, channels, blo
         </button>
       )}
 
+      {panel.mode === 'expanded' && expanded && (
+        <ExpandedBlock
+          block={expanded}
+          from={panel.from}
+          currentUserId={currentUserId}
+          onEdit={() => setPanel({ mode: 'edit', block: expanded })}
+          onClose={() => setPanel({ mode: 'closed' })}
+          onChanged={onChanged}
+        />
+      )}
+
       {/* key: a different key makes React build a fresh form, so switching blocks never
           leaves the previous block's text in the fields */}
-      {panel.mode !== 'closed' && (
+      {(panel.mode === 'add' || panel.mode === 'edit') && (
         <aside className="canvas-panel">
           <p className="muted">
             {panel.mode === 'edit'

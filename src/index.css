@@ -197,6 +197,45 @@ a { color: inherit; }
 .canvas-wrap .react-flow__edge.link-edge .react-flow__edge-path { stroke: #7aa2f7; stroke-width: 2; stroke-dasharray: 6 4; }
 .canvas-wrap .react-flow__edge.link-edge.selected .react-flow__edge-path { stroke: #fff; }
 
+/* A block opened up on the canvas: full text and comments, over the dimmed canvas */
+.canvas-block { cursor: pointer; }
+.expanded-shade {
+  position: absolute; inset: 0; z-index: 11; padding: 24px; display: flex; align-items: center; justify-content: center;
+  background: rgb(0 0 0 / 0.6);
+}
+.expanded-block {
+  width: 100%; max-width: 620px; max-height: 100%; overflow-y: auto; overscroll-behavior: contain; padding: 0 28px 24px; outline: 0;
+  background: var(--panel); border: 1px solid #6a6a6a;
+}
+.expanded-bar {
+  position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; align-items: center; gap: 16px;
+  padding: 12px 0; background: var(--panel);
+}
+.expanded-bar > :last-child { display: flex; align-items: center; gap: 12px; }
+.expanded-close { font-size: 22px; line-height: 1; padding: 4px 8px; margin-right: -8px; color: var(--muted); }
+.expanded-close:hover { color: var(--ink); }
+.expanded-block h2 { font-size: 20px; font-weight: 400; margin: 4px 0 12px; overflow-wrap: anywhere; }
+.expanded-content { font-size: 15px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+.expanded-content.quote { font-family: Georgia, serif; font-size: 18px; }
+.expanded-content .block-url { display: block; margin-top: 12px; font-size: 12px; }
+.expanded-block .comments { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--line); }
+
+/* Comments under a block */
+.block-comments { align-self: center; font-size: 11px; }
+.comments { font-size: 13px; line-height: 1.5; }
+.comments > p { margin: 0 0 12px; }
+.comments ul { list-style: none; margin: 0 0 14px; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.comment-meta { display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: baseline; font-size: 11px; color: var(--muted); }
+.comment-meta b { font-weight: 700; color: var(--ink); overflow-wrap: anywhere; }
+.comment-meta .text-button { font-size: 11px; }
+.comment-meta .danger { color: var(--danger); }
+.comment-confirm { display: inline-flex; gap: 8px; }
+.comment-body { white-space: pre-wrap; overflow-wrap: anywhere; }
+.comments form { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.comments textarea { width: 100%; resize: vertical; font-size: 13px; line-height: 1.5; }
+.comments .button-outline { font-size: 13px; padding: 6px 12px; }
+.comments .button-outline:disabled { opacity: 0.4; cursor: default; }
+
 /* Edit / delete a channel */
 .channel-tools { display: flex; gap: 14px; align-items: baseline; margin: 8px 0 0; font-size: 12px; color: var(--muted); }
 .channel-tools .text-button { font-size: 12px; }
@@ -451,6 +490,8 @@ select.field { appearance: auto; }
   .week-cell { height: 32px; }
 
   .canvas-wrap { height: calc(100dvh - 156px); min-height: 360px; }
+  .expanded-shade { padding: 8px; }
+  .expanded-block { padding: 0 16px 16px; }
   .channel-page { padding: 0 12px 40px; }
   .channel-page.on-canvas .canvas-wrap { height: calc(100dvh - 200px); }
   .channel-nav { padding: 10px 0; }
@@ -468,7 +509,7 @@ select.field { appearance: auto; }
 .canvas-remove, .touch-only { display: none; }
 @media (pointer: coarse) {
   .touch-only { display: inline; }
-  .field, .brackets input, .note-title, .note-body, .note-foot select { font-size: 16px; }   /* any smaller and iPhones zoom in when you type */
+  .field, .comments textarea, .brackets input, .note-title, .note-body, .note-foot select { font-size: 16px; }   /* any smaller and iPhones zoom in when you type */
   .canvas-wrap .react-flow__handle, .canvas-wrap .react-flow__node:hover .react-flow__handle { width: 14px; height: 14px; }
   .canvas-remove { display: block; position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 10; background: var(--panel); }
 }
